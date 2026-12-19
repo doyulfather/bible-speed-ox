@@ -111,6 +111,48 @@ body::before{
 .icon-btn:active{ transform: scale(.93); }
 .icon-btn-sm{ width:38px; height:38px; font-size:17px; }
 
+/* ───────────────────────── 언어 전환 토글 (KR / EN) ───────────────────────── */
+.lang-toggle{
+  display:inline-flex; align-items:center;
+  padding: 3px; gap: 2px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246,196,83,.55);
+  background: rgba(3,24,18,.55);
+  flex: 0 0 auto;
+  z-index: 5;
+}
+.lang-toggle button{
+  min-width: 40px; min-height: 38px;
+  padding: 0 9px;
+  border: 0; border-radius: 999px;
+  background: transparent;
+  color: var(--cream-dim);
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: 13.5px; letter-spacing:.04em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .08s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.lang-toggle button:active{ transform: scale(.94); }
+.lang-toggle button[aria-pressed="true"]{
+  background: linear-gradient(180deg, #ffe98a 0%, #ffd04a 60%, #f2ad1f 100%);
+  color: #0a2e24;
+  box-shadow: 0 2px 0 #97660b;
+}
+.hud-lang{ padding: 2px; }
+.hud-lang button{ min-width: 30px; min-height: 36px; padding: 0 6px; font-size: 12px; }
+
+/* 영어 문장이 길어지므로 영문 모드에서만 미세 조정 */
+html[lang="en"] .hero-kicker{ letter-spacing:.09em; font-size: 14px; }
+html[lang="en"] .hero-title .t-small{ letter-spacing:.01em; }
+html[lang="en"] #screen-start{ gap: 10px; }
+html[lang="en"] .rules li{ word-break: normal; padding: 7px 11px; }
+html[lang="en"] .start-foot{ letter-spacing:0; }
+html[lang="en"] #q-text{ letter-spacing:0; font-size: clamp(19px, 5.2vw, 29px); line-height:1.38; }
+html[lang="en"] #explain-text{ font-size: clamp(14px, 3.8vw, 17px); }
+
 /* ───────────────────────── 시작 화면 ───────────────────────── */
 #screen-start{
   position:relative;
@@ -120,6 +162,8 @@ body::before{
   padding: 6px 0 4px;
 }
 .start-mute{ position:absolute; top: 0; right: 0; }
+.start-lang{ position:absolute; top: 0; left: 0; }
+.over-lang{ position:absolute; top: 0; left: 0; }
 
 .bolt{
   width:74px; height:74px;
@@ -796,15 +840,23 @@ body.modal-open{ overflow:hidden; }
   .rules li{ padding: 4px 9px; font-size: 13.5px; gap: 7px; }
   .btn-start{ min-height: 52px; }
   .start-foot{ display:none; }
+  html[lang="en"] #screen-start{ gap: 6px; }
+  html[lang="en"] .rules li{ padding: 4px 9px; }
   #q-card{ min-height: 150px; padding: 12px 14px 13px; }
   .ans-btn{ min-height: 96px; }
   .ans-btn .glyph{ font-size: clamp(50px, 13vw, 76px); }
+}
+
+@media (max-width: 379px){
+  .hud-label{ display:none; }
 }
 
 @media (max-width: 359px){
   #lives{ font-size: 17px; }
   .hud-label{ display:none; }
   .ans-btn{ min-height: 102px; }
+  .hud-lang button{ min-width: 26px; padding: 0 4px; }
+  .lang-toggle button{ min-width: 36px; }
 }
 </style>
 </head>
@@ -814,8 +866,12 @@ body.modal-open{ overflow:hidden; }
   <main id="stage">
 
     <!-- ───────────── 시작 화면 ───────────── -->
-    <section id="screen-start" class="screen" aria-label="시작 화면">
-      <button id="btn-mute-start" class="icon-btn start-mute" type="button" aria-label="소리 켜기 또는 끄기">🔊</button>
+    <section id="screen-start" class="screen" aria-label="시작 화면" data-i18n-aria="startAria">
+      <div class="lang-toggle start-lang" role="group" aria-label="언어 선택" data-i18n-aria="langGroup">
+        <button type="button" data-lang="ko" aria-pressed="true" aria-label="한국어">KR</button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+      <button id="btn-mute-start" class="icon-btn start-mute" type="button" aria-label="소리 켜기 또는 끄기" data-i18n-aria="muteToggleAria">🔊</button>
 
       <div class="hero">
         <div class="bolt" aria-hidden="true">
@@ -823,50 +879,54 @@ body.modal-open{ overflow:hidden; }
             <path d="M13.4 1.6 3.6 13.5h6.5l-1.5 8.9 9.8-11.9h-6.5l1.5-8.9Z" fill="#fff8e0" stroke="#7a5208" stroke-width="1.2" stroke-linejoin="round"/>
           </svg>
         </div>
-        <p class="hero-kicker">도율파더 성경 퀴즈쇼</p>
+        <p class="hero-kicker" data-i18n="kicker">도율파더 성경 퀴즈쇼</p>
         <h1 class="hero-title">
-          <span class="t-small">1초 컷!</span>
-          <span class="t-big">스피드 성경·상식 OX</span>
+          <span class="t-small" data-i18n="heroSmall">1초 컷!</span>
+          <span class="t-big" data-i18n="heroBig">스피드 성경·상식 OX</span>
         </h1>
-        <p class="hero-tag">5초의 승부! 손에 땀을 쥐는 OX 서바이벌 퀴즈</p>
+        <p class="hero-tag" data-i18n="heroTag">5초의 승부! 손에 땀을 쥐는 OX 서바이벌 퀴즈</p>
       </div>
 
       <div class="best-board" id="best-board">
-        <span class="best-label">🏆 내 최고 기록</span>
+        <span class="best-label" data-i18n="bestLabel">🏆 내 최고 기록</span>
         <div class="best-values empty" id="best-values">아직 기록이 없어요. 첫 도전을 기다려요!</div>
       </div>
 
-      <div class="rank-ladder" aria-label="등급 순서">
-        <span class="rank-chip">🌱 새싹</span>
+      <div class="rank-ladder" aria-label="등급 순서" data-i18n-aria="ladderAria">
+        <span class="rank-chip" data-rank-chip="0">🌱 새싹</span>
         <span class="rank-arrow" aria-hidden="true">▶</span>
-        <span class="rank-chip">📖 말씀 탐험가</span>
+        <span class="rank-chip" data-rank-chip="1">📖 말씀 탐험가</span>
         <span class="rank-arrow" aria-hidden="true">▶</span>
-        <span class="rank-chip">🎓 성경 박사</span>
+        <span class="rank-chip" data-rank-chip="2">🎓 성경 박사</span>
         <span class="rank-arrow" aria-hidden="true">▶</span>
-        <span class="rank-chip">👑 전설의 스피드왕</span>
+        <span class="rank-chip" data-rank-chip="3">👑 전설의 스피드왕</span>
       </div>
 
       <ul class="rules">
-        <li><span class="ic" aria-hidden="true">❤️</span><span><b>목숨 3개</b> · 틀리거나 시간 초과면 ❤️ 하나씩 사라져요</span></li>
-        <li><span class="ic" aria-hidden="true">⏱️</span><span><b>5.0초</b>로 시작! 콤보가 오르면 <b>최소 2.5초</b>까지 빨라져요</span></li>
-        <li><span class="ic" aria-hidden="true">⚡</span><span><b>1.5초 안에 정답</b> → 번개 보너스 <b>+50점</b></span></li>
-        <li><span class="ic" aria-hidden="true">🔥</span><span><b>5연속 정답</b> → 피버 2배! (정답 100점)</span></li>
+        <li><span class="ic" aria-hidden="true">❤️</span><span data-i18n-html="rule1"><b>목숨 3개</b> · 틀리거나 시간 초과면 ❤️ 하나씩 사라져요</span></li>
+        <li><span class="ic" aria-hidden="true">⏱️</span><span data-i18n-html="rule2"><b>5.0초</b>로 시작! 콤보가 오르면 <b>최소 2.5초</b>까지 빨라져요</span></li>
+        <li><span class="ic" aria-hidden="true">⚡</span><span data-i18n-html="rule3"><b>1.5초 안에 정답</b> → 번개 보너스 <b>+50점</b></span></li>
+        <li><span class="ic" aria-hidden="true">🔥</span><span data-i18n-html="rule4"><b>5연속 정답</b> → 피버 2배! (정답 100점)</span></li>
       </ul>
 
-      <button id="btn-start" class="btn-start" type="button">▶ 게임 시작</button>
-      <p class="start-foot">성경·상식 100문항 · 매판 무작위 출제 · 도율파더</p>
+      <button id="btn-start" class="btn-start" type="button" data-i18n="startBtn">▶ 게임 시작</button>
+      <p class="start-foot" data-i18n="startFoot">성경·상식 100문항 · 매판 무작위 출제 · 도율파더</p>
     </section>
 
     <!-- ───────────── 게임 화면 ───────────── -->
-    <section id="screen-game" class="screen" hidden aria-label="게임 화면">
+    <section id="screen-game" class="screen" hidden aria-label="게임 화면" data-i18n-aria="gameAria">
       <header id="hud">
         <div id="lives" aria-live="polite" aria-label="목숨 3개 남음"></div>
-        <div class="hud-box"><span class="hud-label">점수</span><b id="score">0</b></div>
-        <div id="combo-badge" class="hud-box" aria-label="콤보"><span class="fire" aria-hidden="true">🔥</span><b id="combo-num">0</b><span>콤보</span><span id="fever-x">×2</span></div>
-        <button id="btn-mute" class="icon-btn icon-btn-sm" type="button" aria-label="소리 켜기 또는 끄기">🔊</button>
+        <div class="hud-box"><span class="hud-label" data-i18n="scoreLabel">점수</span><b id="score">0</b></div>
+        <div id="combo-badge" class="hud-box" aria-label="콤보" data-i18n-aria="comboAria"><span class="fire" aria-hidden="true">🔥</span><b id="combo-num">0</b><span data-i18n="comboLabel">콤보</span><span id="fever-x">×2</span></div>
+        <div class="lang-toggle hud-lang" role="group" aria-label="언어 선택" data-i18n-aria="langGroup">
+          <button type="button" data-lang="ko" aria-pressed="true" aria-label="한국어">KR</button>
+          <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <button id="btn-mute" class="icon-btn icon-btn-sm" type="button" aria-label="소리 켜기 또는 끄기" data-i18n-aria="muteToggleAria">🔊</button>
       </header>
 
-      <div id="timer-wrap" aria-label="남은 시간">
+      <div id="timer-wrap" aria-label="남은 시간" data-i18n-aria="timerAria">
         <div id="timer-track"><div id="timer-bar"></div></div>
         <div id="timer-num" class="mono">5.0</div>
       </div>
@@ -877,52 +937,56 @@ body.modal-open{ overflow:hidden; }
             <span id="q-cat">성경 기초</span>
             <span id="q-num">문제 1</span>
           </div>
-          <div id="q-text">문제가 여기에 나와요</div>
+          <div id="q-text" data-i18n="qPlaceholder">문제가 여기에 나와요</div>
           <div id="q-explain" hidden>
             <div id="explain-head" class="explain-head is-o">정답은 O</div>
             <p id="explain-text"></p>
           </div>
         </article>
 
-        <button id="btn-o" class="ans-btn" type="button" aria-label="O 맞다">
+        <button id="btn-o" class="ans-btn" type="button" aria-label="O 맞다" data-i18n-aria="ansOAria">
           <span class="glyph" aria-hidden="true">O</span>
-          <span class="txt">맞다</span>
+          <span class="txt" data-i18n="ansO">맞다</span>
         </button>
-        <button id="btn-x" class="ans-btn" type="button" aria-label="X 틀리다">
+        <button id="btn-x" class="ans-btn" type="button" aria-label="X 틀리다" data-i18n-aria="ansXAria">
           <span class="glyph" aria-hidden="true">X</span>
-          <span class="txt">틀리다</span>
+          <span class="txt" data-i18n="ansX">틀리다</span>
         </button>
       </div>
     </section>
 
     <!-- ───────────── 결과 화면 ───────────── -->
-    <section id="screen-over" class="screen" hidden aria-label="결과 화면">
+    <section id="screen-over" class="screen" hidden aria-label="결과 화면" data-i18n-aria="overAria">
+      <div class="lang-toggle over-lang" role="group" aria-label="언어 선택" data-i18n-aria="langGroup">
+        <button type="button" data-lang="ko" aria-pressed="true" aria-label="한국어">KR</button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
       <p class="over-kicker">GAME OVER</p>
       <div id="rank-medal" aria-hidden="true">🌱</div>
       <h2 id="rank-title">새싹</h2>
       <p id="rank-note">새싹이 돋았어요! 다시 한번 도전해 볼까요?</p>
 
       <div class="result-stats">
-        <div class="stat"><span class="k">점수</span><span class="v" id="r-score">0</span></div>
-        <div class="stat"><span class="k">최고 콤보</span><span class="v" id="r-combo">0</span></div>
-        <div class="stat"><span class="k">맞힌 문제</span><span class="v small" id="r-correct">0 / 0</span></div>
+        <div class="stat"><span class="k" data-i18n="statScore">점수</span><span class="v" id="r-score">0</span></div>
+        <div class="stat"><span class="k" data-i18n="statCombo">최고 콤보</span><span class="v" id="r-combo">0</span></div>
+        <div class="stat"><span class="k" data-i18n="statCorrect">맞힌 문제</span><span class="v small" id="r-correct">0 / 0</span></div>
       </div>
 
-      <p id="new-record" hidden>🎉 신기록 달성!</p>
+      <p id="new-record" hidden data-i18n="newRecord">🎉 신기록 달성!</p>
       <p id="rank-next"></p>
       <p id="best-line"></p>
 
       <div class="over-actions">
         <div id="revive-wrap" class="revive-wrap">
-          <button id="btn-revive" class="btn-big" type="button">📺 광고 보고 목숨 +1 부활하기</button>
-          <p class="mini-note">게임당 1회 · 3초 광고를 본 뒤 목숨 1개로 이어서 도전!</p>
+          <button id="btn-revive" class="btn-big" type="button" data-i18n="reviveBtn">📺 광고 보고 목숨 +1 부활하기</button>
+          <p class="mini-note" data-i18n="reviveNote">게임당 1회 · 3초 광고를 본 뒤 목숨 1개로 이어서 도전!</p>
         </div>
-        <button id="btn-copy" class="btn-big" type="button">📋 기록 복사해 자랑하기</button>
+        <button id="btn-copy" class="btn-big" type="button" data-i18n="copyBtn">📋 기록 복사해 자랑하기</button>
         <div id="copy-fallback" class="copy-fallback" hidden>
-          <p id="copy-hint">아래 글을 길게 눌러 복사하세요</p>
-          <div id="copy-text" class="copy-text" tabindex="0" role="textbox" aria-readonly="true" aria-label="자랑하기 문구"></div>
+          <p id="copy-hint" data-i18n="copyHint">아래 글을 길게 눌러 복사하세요</p>
+          <div id="copy-text" class="copy-text" tabindex="0" role="textbox" aria-readonly="true" aria-label="자랑하기 문구" data-i18n-aria="copyAria"></div>
         </div>
-        <button id="btn-retry" class="btn-big" type="button">🔄 다시 도전</button>
+        <button id="btn-retry" class="btn-big" type="button" data-i18n="retryBtn">🔄 다시 도전</button>
       </div>
     </section>
 
@@ -932,48 +996,200 @@ body.modal-open{ overflow:hidden; }
 
   <!-- 하단 고정 광고 슬롯 320×50 -->
   <footer id="ad-slot">
-    <div class="ad-box" role="note" aria-label="광고 슬롯 320 곱하기 50">
+    <div class="ad-box" role="note" aria-label="광고 슬롯 320 곱하기 50" data-i18n-aria="adBoxAria">
       <span class="ad-tag">AD</span>
-      <span>320×50 · 실제 배포 시 애드센스/애드몹 연결 영역</span>
+      <span data-i18n="adBox">320×50 · 실제 배포 시 애드센스/애드몹 연결 영역</span>
     </div>
   </footer>
 
   <!-- 광고 보고 목숨 +1 부활 모달 -->
-  <div id="ad-modal" hidden role="dialog" aria-modal="true" aria-label="광고 보고 목숨 더하기">
+  <div id="ad-modal" hidden role="dialog" aria-modal="true" aria-label="광고 보고 목숨 더하기" data-i18n-aria="adModalAria">
     <div class="ad-card">
-      <p class="ad-kicker">📺 광고 보고 목숨 +1</p>
+      <p class="ad-kicker" data-i18n="adKicker">📺 광고 보고 목숨 +1</p>
       <div class="ad-zone">
-        <span class="ad-zone-label">보상형 광고 영역</span>
+        <span class="ad-zone-label" data-i18n="adZoneLabel">보상형 광고 영역</span>
         <div id="ad-count" class="mono">3</div>
-        <span class="ad-zone-sub">곧 게임으로 돌아갑니다</span>
+        <span class="ad-zone-sub" data-i18n="adZoneSub">곧 게임으로 돌아갑니다</span>
       </div>
       <div class="ad-progress"><div id="ad-progress-bar"></div></div>
-      <p class="ad-desc">시청을 마치면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!</p>
-      <p class="ad-fake">프로토타입 · 실제 배포 시 애드몹 보상형 광고가 이 자리에 재생됩니다</p>
+      <p class="ad-desc" data-i18n-html="adDesc">시청을 마치면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!</p>
+      <p class="ad-fake" data-i18n="adFake">프로토타입 · 실제 배포 시 애드몹 보상형 광고가 이 자리에 재생됩니다</p>
     </div>
   </div>
 </div>
 
-<script id="qdata" type="application/json">[{"c":"성경 기초","q":"솔로몬의 어머니는 밧세바이다.","a":true,"e":"솔로몬은 다윗과 밧세바 사이에서 태어난 왕이에요."},{"c":"성경 기초","q":"바울의 원래 이름은 사울이다.","a":true,"e":"바울은 회심하기 전에 사울이라고 불렸어요."},{"c":"성경 기초","q":"노아의 방주에 탄 사람은 노아 가족 8명이다.","a":true,"e":"노아 내외와 세 아들 내외, 모두 여덟 명이 탔어요."},{"c":"성경 기초","q":"다윗은 골리앗을 물맷돌로 이겼다.","a":true,"e":"다윗은 물맷돌 하나로 거인 골리앗을 쓰러뜨렸어요."},{"c":"성경 기초","q":"예수님의 첫 기적은 물을 포도주로 바꾼 것이다.","a":true,"e":"가나 혼인 잔치에서 물로 포도주를 만드신 것이 첫 기적이에요."},{"c":"성경 기초","q":"모세의 형은 아론이다.","a":true,"e":"아론은 모세의 형으로, 모세를 도와 이스라엘을 이끌었어요."},{"c":"성경 기초","q":"예수님은 물 위를 걸으셨다.","a":true,"e":"예수님은 바다 위를 걸어 제자들이 탄 배로 오셨어요."},{"c":"성경 기초","q":"예수님이 십자가에 못 박히신 곳은 골고다 언덕이다.","a":true,"e":"'해골'이라는 뜻의 골고다에서 십자가에 달리셨어요."},{"c":"성경 기초","q":"예수님은 사흘 만에 다시 살아나셨다.","a":true,"e":"십자가에서 돌아가신 지 사흘 만에 부활하셨어요."},{"c":"성경 기초","q":"성경의 첫 번째 책은 창세기이다.","a":true,"e":"성경은 창세기로 시작해 요한계시록으로 끝나요."},{"c":"성경 기초","q":"요나는 큰 물고기 뱃속에 들어간 적이 있다.","a":true,"e":"요나는 큰 물고기 뱃속에서 사흘 밤낮을 지냈어요."},{"c":"성경 기초","q":"베드로는 원래 어부였다.","a":true,"e":"베드로는 동생 안드레와 함께 고기를 잡던 어부였어요."},{"c":"성경 기초","q":"세례 요한은 예수님께 세례를 베풀었다.","a":true,"e":"세례 요한은 요단강에서 예수님께 세례를 베풀었어요."},{"c":"성경 기초","q":"예수님의 어머니는 마리아이다.","a":true,"e":"마리아는 성령으로 예수님을 잉태해 낳으셨어요."},{"c":"성경 기초","q":"동방박사들은 별을 보고 예수님을 찾아왔다.","a":true,"e":"동방박사들은 별을 따라 예루살렘까지 찾아왔어요."},{"c":"성경 기초","q":"아담은 모든 짐승의 이름을 지어 주었다.","a":true,"e":"하나님이 짐승을 아담에게 이끌어 오시자 아담이 이름을 붙였어요."},{"c":"성경 기초","q":"여호수아는 여리고성을 무너뜨렸다.","a":true,"e":"여호수아의 인도로 이스라엘 백성이 여리고성을 차지했어요."},{"c":"성경 기초","q":"룻은 모압 여인이었다.","a":true,"e":"룻은 모압 출신으로 시어머니 나오미를 따라 베들레헴에 왔어요."},{"c":"성경 기초","q":"다니엘의 세 친구는 불타는 풀무불에서 살아 나왔다.","a":true,"e":"사드락, 메삭, 아벳느고가 뜨거운 풀무불에서 무사히 나왔어요."},{"c":"성경 기초","q":"예수님은 십자가 위에서 '다 이루었다'고 말씀하셨다.","a":true,"e":"요한복음 19장 30절에 나오는 말씀이에요."},{"c":"성경 기초","q":"야곱은 이름이 '이스라엘'로 바뀌었다.","a":true,"e":"얍복강에서 씨름한 뒤 이름이 이스라엘이 되었어요."},{"c":"성경 기초","q":"요셉은 이집트의 총리가 되었다.","a":true,"e":"요셉은 바로를 도와 이집트의 국정을 맡았어요."},{"c":"성경 기초","q":"아브라함은 아들 이삭을 모리아 산에서 바치려 했다.","a":true,"e":"하나님의 시험에 이삭을 바치려 했고, 하나님이 숫양을 준비하셨어요."},{"c":"성경 기초","q":"이스라엘 백성은 출애굽 후 광야에서 40년을 지냈다.","a":true,"e":"불신앙 때문에 사십 년 동안 광야를 떠돌았어요."},{"c":"성경 기초","q":"므두셀라는 성경에서 가장 오래 산 사람이다.","a":true,"e":"므두셀라는 969세까지 살았어요."},{"c":"성경 기초","q":"예수님이 태어나신 곳은 나사렛이다.","a":false,"e":"예수님은 유대 땅 베들레헴에서 태어나셨어요. 나사렛은 자라신 곳이에요."},{"c":"성경 기초","q":"십계명은 돌판 1개에 적혀 있었다.","a":false,"e":"십계명은 두 돌판에 나뉘어 적혀 있었어요."},{"c":"성경 기초","q":"성경의 마지막 책은 요한복음이다.","a":false,"e":"성경의 마지막 책은 요한계시록이에요."},{"c":"성경 기초","q":"다니엘은 사자굴에서 죽었다.","a":false,"e":"다니엘은 사자굴에서 무사히 살아 나왔어요."},{"c":"성경 기초","q":"예수님의 부활을 처음 목격한 사람은 베드로이다.","a":false,"e":"막달라 마리아가 가장 먼저 부활하신 예수님을 만났어요."},{"c":"성경 기초","q":"야곱은 형 에서보다 먼저 태어났다.","a":false,"e":"쌍둥이 중 먼저 태어난 쪽은 형 에서이고, 야곱은 동생이에요."},{"c":"성경 기초","q":"모세는 가나안 땅에 들어갔다.","a":false,"e":"모세는 느보산에서 세상을 떠났고, 여호수아가 가나안에 들어갔어요."},{"c":"성경 기초","q":"바울은 옥에 갇힌 적이 없다.","a":false,"e":"바울은 여러 번 투옥되었고, 옥중에서 편지도 썼어요."},{"c":"성경 기초","q":"예수님이 태어나신 날은 성경에 12월 25일로 적혀 있다.","a":false,"e":"성경은 예수님이 태어나신 날짜를 알려 주지 않아요."},{"c":"성경 기초","q":"오병이어 기적은 떡 5개와 물고기 5마리로 이루어졌다.","a":false,"e":"떡 다섯 개와 물고기 두 마리였어요."},{"c":"성경 기초","q":"마태, 마가, 누가, 요한은 구약성경의 책이다.","a":false,"e":"이들은 신약성경에 있는 네 복음서예요."},{"c":"성경 기초","q":"아브라함의 아들은 야곱이다.","a":false,"e":"아브라함의 아들은 이삭이고, 야곱은 이삭의 아들이에요."},{"c":"성경 기초","q":"예수님은 광야에서 30일 동안 금식하셨다.","a":false,"e":"예수님은 광야에서 사십 일 동안 금식하셨어요."},{"c":"성경 기초","q":"예수님은 예루살렘에 말을 타고 들어가셨다.","a":false,"e":"예수님은 나귀 새끼를 타고 예루살렘에 들어가셨어요."},{"c":"성경 기초","q":"예수님의 아버지 요셉은 어부였다.","a":false,"e":"요셉은 목수였고, 베드로가 어부였어요."},{"c":"성경 기초","q":"성경에서 가장 긴 책은 요한계시록이다.","a":false,"e":"성경에서 가장 긴 책은 150편으로 된 시편이에요."},{"c":"성경 기초","q":"예수님은 부활하신 뒤 사흘 만에 승천하셨다.","a":false,"e":"예수님은 사십 일 동안 제자들을 만나신 뒤 승천하셨어요."},{"c":"성경 기초","q":"초대교회 최초의 순교자는 베드로이다.","a":false,"e":"집사 스데반이 최초의 순교자예요."},{"c":"성경 기초","q":"예수님은 세례 요한에게 세례를 베풀어 주셨다.","a":false,"e":"반대예요. 세례 요한이 예수님께 세례를 베풀었어요."},{"c":"성경 기초","q":"예수님은 가나 혼인 잔치에서 떡을 포도주로 바꾸셨다.","a":false,"e":"물을 포도주로 바꾸셨어요."},{"c":"성경 기초","q":"베드로는 원래 세리였다.","a":false,"e":"베드로는 어부였고, 세리였던 제자는 마태예요."},{"c":"성경 기초","q":"노아가 방주에서 처음 내보낸 새는 비둘기이다.","a":false,"e":"노아는 먼저 까마귀를 내보내고, 뒤에 비둘기를 내보냈어요."},{"c":"성경 기초","q":"예수님은 안식일에는 병자를 고치지 않으셨다.","a":false,"e":"예수님은 안식일에도 병자를 고치셨어요."},{"c":"성경 기초","q":"초대교회는 로마에서 시작되었다.","a":false,"e":"오순절 성령 강림으로 예루살렘에서 시작되었어요."},{"c":"성경 기초","q":"예수님은 열두 제자를 전도 여행에 보내지 않으셨다.","a":false,"e":"예수님은 열두 제자를 보내 복음을 전하게 하셨어요."},{"c":"반전 함정","q":"열두 제자 중에는 세리였던 마태가 있다.","a":true,"e":"세리 마태는 예수님의 부름을 받아 제자가 되었어요."},{"c":"반전 함정","q":"베드로의 원래 이름은 시몬이다.","a":true,"e":"예수님이 시몬에게 베드로(반석)라는 새 이름을 주셨어요."},{"c":"반전 함정","q":"베드로가 예수님을 세 번 부인한 뒤에 닭이 울었다.","a":true,"e":"예수님이 미리 말씀하신 대로 세 번 부인하고 닭이 울었어요."},{"c":"반전 함정","q":"예수님은 안식일이 사람을 위하여 있다고 하셨다.","a":true,"e":"'안식일은 사람을 위하여 있는 것이요' 마가복음 2장 27절이에요."},{"c":"반전 함정","q":"가룟 유다는 예수님이 세우신 열두 제자 중 하나이다.","a":true,"e":"가룟 유다도 열두 제자 가운데 한 명이었어요."},{"c":"반전 함정","q":"예수님이 십자가에 달리셨을 때 십자가 위 죄패에는 '유대인의 왕 나사렛 예수'라고 적혀 있었다.","a":true,"e":"빌라도가 붙인 죄패를 여러 언어로 적었어요."},{"c":"반전 함정","q":"예수님과 함께 십자가에 못 박힌 두 사람은 죄수였다.","a":true,"e":"좌우에 강도 두 명이 함께 달렸어요."},{"c":"반전 함정","q":"도마는 처음에는 예수님의 부활을 믿지 않았다.","a":true,"e":"도마는 못 자국을 만져 보고서야 '나의 주님'이라고 했어요."},{"c":"반전 함정","q":"베데스다 못가의 병자는 38년 동안 병을 앓았다.","a":true,"e":"서른여덟 해를 병석에 있던 사람을 고치셨어요."},{"c":"반전 함정","q":"예수님이 십자가에서 숨을 거두실 때 성전 휘장이 둘로 찢어졌다.","a":true,"e":"성전 휘장이 위에서 아래까지 둘로 찢어졌어요."},{"c":"반전 함정","q":"바울은 로마 시민권자였다.","a":true,"e":"바울은 로마 시민권 덕에 재판을 받을 수 있었어요."},{"c":"반전 함정","q":"예수님이 부활하신 날은 주일(일요일) 아침이다.","a":true,"e":"안식일 다음 날 새벽에 예수님이 살아나셨어요."},{"c":"반전 함정","q":"베드로는 예수님이 발을 씻기실 때 \"내 발은 절대로 씻지 못하시리이다\"라고 했다.","a":true,"e":"그러나 곧 \"주여 내 발뿐 아니라 손과 머리도\"라고 했어요."},{"c":"반전 함정","q":"예수님은 십자가에서 \"아버지 저들을 사하여 주옵소서\"라고 기도하셨다.","a":true,"e":"원수까지 용서해 달라고 기도하신 말씀이에요."},{"c":"반전 함정","q":"십계명은 하나님께서 친히 두 돌판에 써서 모세에게 주셨다.","a":true,"e":"하나님이 손가락으로 새긴 두 돌판을 모세가 받았어요."},{"c":"반전 함정","q":"예수님의 열두 제자 중에는 바울도 있다.","a":false,"e":"바울은 열두 제자가 아니라, 부활하신 예수님을 만난 뒤 사도가 되었어요."},{"c":"반전 함정","q":"베들레헴은 갈릴리 지방에 있다.","a":false,"e":"베들레헴은 유대 지방, 나사렛은 갈릴리 지방에 있어요."},{"c":"반전 함정","q":"동방박사는 세 명이고 이름도 성경에 나온다.","a":false,"e":"성경은 동방박사가 몇 명인지, 이름이 무엇인지 말하지 않아요."},{"c":"반전 함정","q":"다윗은 이스라엘의 첫 번째 왕이다.","a":false,"e":"첫 왕은 사울이고, 다윗은 두 번째 왕이에요."},{"c":"반전 함정","q":"사울 왕은 다윗의 아들이다.","a":false,"e":"사울은 이스라엘의 첫 왕이고, 다윗의 아들은 솔로몬이에요."},{"c":"반전 함정","q":"십계명의 첫째 계명은 \"네 부모를 공경하라\"이다.","a":false,"e":"첫째는 \"다른 신을 두지 말라\"이고, 부모 공경은 다섯째 계명이에요."},{"c":"반전 함정","q":"다윗은 사울을 죽이고 왕이 되었다.","a":false,"e":"다윗은 사울을 해치지 않았고, 사울이 전사한 뒤 왕이 되었어요."},{"c":"반전 함정","q":"노아의 방주에는 모든 짐승이 똑같이 암수 한 쌍씩만 들어갔다.","a":false,"e":"정결한 짐승은 일곱 쌍, 부정한 짐승은 한 쌍씩 들어갔어요."},{"c":"반전 함정","q":"착한 사마리아인 비유에서 다친 사람을 도운 사람은 제사장이다.","a":false,"e":"제사장과 레위인은 지나쳤고, 사마리아 사람이 도왔어요."},{"c":"반전 함정","q":"탕자의 비유에서 아버지는 돌아온 아들을 내쫓았다.","a":false,"e":"아버지는 달려가 아들을 안고 잔치를 베풀었어요."},{"c":"반전 함정","q":"예수님이 태어나실 때 이름을 '임마누엘'로 지으라고 하셨다.","a":false,"e":"이름은 '예수'예요. 임마누엘은 '하나님이 우리와 함께 계시다'라는 뜻이에요."},{"c":"반전 함정","q":"예수님이 체포되실 때 제자들이 모두 끝까지 곁을 지켰다.","a":false,"e":"제자들은 모두 예수님을 버리고 도망쳤어요."},{"c":"반전 함정","q":"엠마오로 가던 두 제자는 길에서 부활하신 예수님을 바로 알아보았다.","a":false,"e":"처음에는 알아보지 못하고, 떡을 떼실 때에야 알아봤어요."},{"c":"반전 함정","q":"예수님은 모세의 율법을 폐하러 오셨다고 하셨다.","a":false,"e":"예수님은 율법을 폐하러 온 것이 아니라 완성하러 오셨다고 하셨어요."},{"c":"반전 함정","q":"세례 요한은 예수님의 부활을 직접 목격하고 전했다.","a":false,"e":"세례 요한은 예수님의 공생애 중에 헤롯에게 목 베임을 당했어요."},{"c":"기독교 상식","q":"'그리스도'는 '기름 부음 받은 자'라는 뜻이다.","a":true,"e":"히브리어 '메시아'와 같은 뜻이에요."},{"c":"기독교 상식","q":"성령의 열매는 모두 아홉 가지이다.","a":true,"e":"갈라디아서 5장 22절에 아홉 가지 열매가 나와요."},{"c":"기독교 상식","q":"'아멘'은 '진실로 그렇습니다'라는 뜻이다.","a":true,"e":"히브리어 '아멘'은 '진실로 그렇습니다'라는 뜻이에요."},{"c":"기독교 상식","q":"'할렐루야'는 '여호와를 찬양하라'라는 뜻이다.","a":true,"e":"히브리어로 '여호와를 찬양하라'는 뜻이에요."},{"c":"기독교 상식","q":"'임마누엘'은 '하나님이 우리와 함께 계시다'라는 뜻이다.","a":true,"e":"마태복음 1장에 나오는 이름이에요."},{"c":"기독교 상식","q":"사도행전의 저자는 누가이다.","a":true,"e":"누가가 누가복음에 이어 사도행전을 기록했어요."},{"c":"기독교 상식","q":"구약성경은 히브리어로, 신약성경은 헬라어로 주로 기록되었다.","a":true,"e":"구약은 히브리어, 신약은 헬라어(그리스어)로 쓰였어요."},{"c":"기독교 상식","q":"'사랑은 오래 참고 사랑은 온유하며'는 고린도전서 13장의 말씀이다.","a":true,"e":"고린도전서 13장은 '사랑장'으로 불려요."},{"c":"기독교 상식","q":"신약성경에서 가장 많은 편지를 쓴 사도는 바울이다.","a":true,"e":"바울은 여러 교회에 편지를 보내 신약의 많은 부분을 남겼어요."},{"c":"기독교 상식","q":"사순절은 부활절 전 주님의 고난을 묵상하는 기간이다.","a":true,"e":"재의 수요일부터 부활절 전날까지 사십 일 동안 묵상해요."},{"c":"기독교 상식","q":"성령의 열매는 모두 12가지이다.","a":false,"e":"갈라디아서 5장에는 사랑, 희락, 화평 등 아홉 가지 열매가 나와요."},{"c":"기독교 상식","q":"예수님이 십자가에 달리신 때는 유월절이 아니었다.","a":false,"e":"예수님은 유월절에 십자가에 달리셨어요."},{"c":"기독교 상식","q":"부활절은 예수님이 태어나신 날을 기념하는 날이다.","a":false,"e":"부활절은 예수님의 부활을, 성탄절은 탄생을 기념해요."},{"c":"기독교 상식","q":"'아멘'은 '미안합니다'라는 뜻이다.","a":false,"e":"'아멘'은 '진실로 그렇습니다'라는 뜻이에요."},{"c":"기독교 상식","q":"사도행전은 바울이 쓴 복음서이다.","a":false,"e":"사도행전은 누가가 쓴 책으로, 복음서가 아니라 초대교회의 역사예요."},{"c":"기독교 상식","q":"신약성경의 첫 번째 책은 사도행전이다.","a":false,"e":"신약성경의 첫 번째 책은 마태복음이에요."},{"c":"기독교 상식","q":"구약성경의 마지막 책은 마태복음이다.","a":false,"e":"구약성경의 마지막 책은 말라기예요."},{"c":"기독교 상식","q":"주기도문은 사도 바울이 지은 기도이다.","a":false,"e":"주기도문은 예수님이 제자들에게 가르쳐 주신 기도예요."},{"c":"기독교 상식","q":"'할렐루야'는 '감사합니다'라는 뜻이다.","a":false,"e":"'할렐루야'는 '여호와를 찬양하라'는 뜻이에요."},{"c":"기독교 상식","q":"십계명은 모두 12개이다.","a":false,"e":"십계명은 열 가지 계명이에요."}]</script>
+<script id="qdata" type="application/json">[{"c":"basic","q":{"ko":"솔로몬의 어머니는 밧세바이다.","en":"Solomon's mother was Bathsheba."},"a":true,"e":{"ko":"솔로몬은 다윗과 밧세바 사이에서 태어난 왕이에요.","en":"Solomon was the king born to David and Bathsheba."}},{"c":"basic","q":{"ko":"바울의 원래 이름은 사울이다.","en":"Paul's original name was Saul."},"a":true,"e":{"ko":"바울은 회심하기 전에 사울이라고 불렸어요.","en":"Before his conversion, Paul was called Saul."}},{"c":"basic","q":{"ko":"노아의 방주에 탄 사람은 노아 가족 8명이다.","en":"Eight people — Noah's family — were aboard Noah's ark."},"a":true,"e":{"ko":"노아 내외와 세 아들 내외, 모두 여덟 명이 탔어요.","en":"Noah and his wife, their three sons, and their wives — eight in all."}},{"c":"basic","q":{"ko":"다윗은 골리앗을 물맷돌로 이겼다.","en":"David defeated Goliath with a sling and a stone."},"a":true,"e":{"ko":"다윗은 물맷돌 하나로 거인 골리앗을 쓰러뜨렸어요.","en":"David brought down the giant Goliath with a single stone from his sling."}},{"c":"basic","q":{"ko":"예수님의 첫 기적은 물을 포도주로 바꾼 것이다.","en":"Jesus's first miracle was turning water into wine."},"a":true,"e":{"ko":"가나 혼인 잔치에서 물로 포도주를 만드신 것이 첫 기적이에요.","en":"Turning water into wine at the wedding feast in Cana was His first miracle."}},{"c":"basic","q":{"ko":"모세의 형은 아론이다.","en":"Moses's older brother was Aaron."},"a":true,"e":{"ko":"아론은 모세의 형으로, 모세를 도와 이스라엘을 이끌었어요.","en":"Aaron was Moses's older brother, who helped lead Israel alongside him."}},{"c":"basic","q":{"ko":"예수님은 물 위를 걸으셨다.","en":"Jesus walked on water."},"a":true,"e":{"ko":"예수님은 바다 위를 걸어 제자들이 탄 배로 오셨어요.","en":"Jesus walked across the sea to the boat carrying His disciples."}},{"c":"basic","q":{"ko":"예수님이 십자가에 못 박히신 곳은 골고다 언덕이다.","en":"Jesus was crucified on a hill called Golgotha."},"a":true,"e":{"ko":"'해골'이라는 뜻의 골고다에서 십자가에 달리셨어요.","en":"He was crucified at Golgotha, which means “the place of the skull.”"}},{"c":"basic","q":{"ko":"예수님은 사흘 만에 다시 살아나셨다.","en":"Jesus rose again on the third day."},"a":true,"e":{"ko":"십자가에서 돌아가신 지 사흘 만에 부활하셨어요.","en":"He rose from the dead three days after dying on the cross."}},{"c":"basic","q":{"ko":"성경의 첫 번째 책은 창세기이다.","en":"The first book of the Bible is Genesis."},"a":true,"e":{"ko":"성경은 창세기로 시작해 요한계시록으로 끝나요.","en":"The Bible begins with Genesis and ends with Revelation."}},{"c":"basic","q":{"ko":"요나는 큰 물고기 뱃속에 들어간 적이 있다.","en":"Jonah once spent time inside a great fish."},"a":true,"e":{"ko":"요나는 큰 물고기 뱃속에서 사흘 밤낮을 지냈어요.","en":"Jonah was inside a great fish for three days and three nights."}},{"c":"basic","q":{"ko":"베드로는 원래 어부였다.","en":"Peter was originally a fisherman."},"a":true,"e":{"ko":"베드로는 동생 안드레와 함께 고기를 잡던 어부였어요.","en":"Peter fished for a living with his brother Andrew."}},{"c":"basic","q":{"ko":"세례 요한은 예수님께 세례를 베풀었다.","en":"John the Baptist baptized Jesus."},"a":true,"e":{"ko":"세례 요한은 요단강에서 예수님께 세례를 베풀었어요.","en":"John the Baptist baptized Jesus in the Jordan River."}},{"c":"basic","q":{"ko":"예수님의 어머니는 마리아이다.","en":"Jesus's mother was Mary."},"a":true,"e":{"ko":"마리아는 성령으로 예수님을 잉태해 낳으셨어요.","en":"Mary conceived Jesus through the Holy Spirit and gave birth to Him."}},{"c":"basic","q":{"ko":"동방박사들은 별을 보고 예수님을 찾아왔다.","en":"The Magi followed a star to find Jesus."},"a":true,"e":{"ko":"동방박사들은 별을 따라 예루살렘까지 찾아왔어요.","en":"The Magi followed the star all the way to Jerusalem."}},{"c":"basic","q":{"ko":"아담은 모든 짐승의 이름을 지어 주었다.","en":"Adam gave names to all the animals."},"a":true,"e":{"ko":"하나님이 짐승을 아담에게 이끌어 오시자 아담이 이름을 붙였어요.","en":"God brought the animals to Adam, and Adam named them."}},{"c":"basic","q":{"ko":"여호수아는 여리고성을 무너뜨렸다.","en":"Joshua brought down the city of Jericho."},"a":true,"e":{"ko":"여호수아의 인도로 이스라엘 백성이 여리고성을 차지했어요.","en":"Under Joshua's leadership, the Israelites took Jericho."}},{"c":"basic","q":{"ko":"룻은 모압 여인이었다.","en":"Ruth was a Moabite woman."},"a":true,"e":{"ko":"룻은 모압 출신으로 시어머니 나오미를 따라 베들레헴에 왔어요.","en":"Ruth came from Moab and followed her mother-in-law Naomi to Bethlehem."}},{"c":"basic","q":{"ko":"다니엘의 세 친구는 불타는 풀무불에서 살아 나왔다.","en":"Daniel's three friends walked out of the blazing furnace alive."},"a":true,"e":{"ko":"사드락, 메삭, 아벳느고가 뜨거운 풀무불에서 무사히 나왔어요.","en":"Shadrach, Meshach, and Abednego came out of the fiery furnace unharmed."}},{"c":"basic","q":{"ko":"예수님은 십자가 위에서 '다 이루었다'고 말씀하셨다.","en":"On the cross Jesus said, “It is finished.”"},"a":true,"e":{"ko":"요한복음 19장 30절에 나오는 말씀이에요.","en":"These words are found in John 19:30."}},{"c":"basic","q":{"ko":"야곱은 이름이 '이스라엘'로 바뀌었다.","en":"Jacob's name was changed to Israel."},"a":true,"e":{"ko":"얍복강에서 씨름한 뒤 이름이 이스라엘이 되었어요.","en":"After wrestling at the Jabbok River, his name became Israel."}},{"c":"basic","q":{"ko":"요셉은 이집트의 총리가 되었다.","en":"Joseph became the prime minister of Egypt."},"a":true,"e":{"ko":"요셉은 바로를 도와 이집트의 국정을 맡았어요.","en":"Joseph helped Pharaoh and took charge of Egypt's affairs."}},{"c":"basic","q":{"ko":"아브라함은 아들 이삭을 모리아 산에서 바치려 했다.","en":"Abraham set out to sacrifice his son Isaac on Mount Moriah."},"a":true,"e":{"ko":"하나님의 시험에 이삭을 바치려 했고, 하나님이 숫양을 준비하셨어요.","en":"At God's test he was about to offer Isaac when God provided a ram."}},{"c":"basic","q":{"ko":"이스라엘 백성은 출애굽 후 광야에서 40년을 지냈다.","en":"After the Exodus, the Israelites spent 40 years in the wilderness."},"a":true,"e":{"ko":"불신앙 때문에 사십 년 동안 광야를 떠돌았어요.","en":"Because of their unbelief, they wandered the wilderness for forty years."}},{"c":"basic","q":{"ko":"므두셀라는 성경에서 가장 오래 산 사람이다.","en":"Methuselah is the longest-living person in the Bible."},"a":true,"e":{"ko":"므두셀라는 969세까지 살았어요.","en":"Methuselah lived to be 969 years old."}},{"c":"basic","q":{"ko":"예수님이 태어나신 곳은 나사렛이다.","en":"Jesus was born in Nazareth."},"a":false,"e":{"ko":"예수님은 유대 땅 베들레헴에서 태어나셨어요. 나사렛은 자라신 곳이에요.","en":"Jesus was born in Bethlehem in Judea. Nazareth is where He grew up."}},{"c":"basic","q":{"ko":"십계명은 돌판 1개에 적혀 있었다.","en":"The Ten Commandments were written on a single stone tablet."},"a":false,"e":{"ko":"십계명은 두 돌판에 나뉘어 적혀 있었어요.","en":"The Ten Commandments were written on two stone tablets."}},{"c":"basic","q":{"ko":"성경의 마지막 책은 요한복음이다.","en":"The last book of the Bible is the Gospel of John."},"a":false,"e":{"ko":"성경의 마지막 책은 요한계시록이에요.","en":"The last book of the Bible is Revelation."}},{"c":"basic","q":{"ko":"다니엘은 사자굴에서 죽었다.","en":"Daniel died in the lions' den."},"a":false,"e":{"ko":"다니엘은 사자굴에서 무사히 살아 나왔어요.","en":"Daniel came out of the lions' den unharmed."}},{"c":"basic","q":{"ko":"예수님의 부활을 처음 목격한 사람은 베드로이다.","en":"The first person to see the risen Jesus was Peter."},"a":false,"e":{"ko":"막달라 마리아가 가장 먼저 부활하신 예수님을 만났어요.","en":"Mary Magdalene was the first to meet the risen Jesus."}},{"c":"basic","q":{"ko":"야곱은 형 에서보다 먼저 태어났다.","en":"Jacob was born before his older brother Esau."},"a":false,"e":{"ko":"쌍둥이 중 먼저 태어난 쪽은 형 에서이고, 야곱은 동생이에요.","en":"Esau was the firstborn of the twins; Jacob was the younger."}},{"c":"basic","q":{"ko":"모세는 가나안 땅에 들어갔다.","en":"Moses entered the land of Canaan."},"a":false,"e":{"ko":"모세는 느보산에서 세상을 떠났고, 여호수아가 가나안에 들어갔어요.","en":"Moses died on Mount Nebo, and Joshua led the people into Canaan."}},{"c":"basic","q":{"ko":"바울은 옥에 갇힌 적이 없다.","en":"Paul was never put in prison."},"a":false,"e":{"ko":"바울은 여러 번 투옥되었고, 옥중에서 편지도 썼어요.","en":"Paul was imprisoned several times and wrote letters from jail."}},{"c":"basic","q":{"ko":"예수님이 태어나신 날은 성경에 12월 25일로 적혀 있다.","en":"The Bible says Jesus was born on December 25."},"a":false,"e":{"ko":"성경은 예수님이 태어나신 날짜를 알려 주지 않아요.","en":"The Bible does not tell us the date of Jesus's birth."}},{"c":"basic","q":{"ko":"오병이어 기적은 떡 5개와 물고기 5마리로 이루어졌다.","en":"The feeding of the 5,000 used 5 loaves and 5 fish."},"a":false,"e":{"ko":"떡 다섯 개와 물고기 두 마리였어요.","en":"It was five loaves and two fish."}},{"c":"basic","q":{"ko":"마태, 마가, 누가, 요한은 구약성경의 책이다.","en":"Matthew, Mark, Luke, and John are books of the Old Testament."},"a":false,"e":{"ko":"이들은 신약성경에 있는 네 복음서예요.","en":"They are the four Gospels in the New Testament."}},{"c":"basic","q":{"ko":"아브라함의 아들은 야곱이다.","en":"Abraham's son was Jacob."},"a":false,"e":{"ko":"아브라함의 아들은 이삭이고, 야곱은 이삭의 아들이에요.","en":"Abraham's son was Isaac, and Jacob was Isaac's son."}},{"c":"basic","q":{"ko":"예수님은 광야에서 30일 동안 금식하셨다.","en":"Jesus fasted for 30 days in the wilderness."},"a":false,"e":{"ko":"예수님은 광야에서 사십 일 동안 금식하셨어요.","en":"Jesus fasted for forty days in the wilderness."}},{"c":"basic","q":{"ko":"예수님은 예루살렘에 말을 타고 들어가셨다.","en":"Jesus entered Jerusalem riding on a horse."},"a":false,"e":{"ko":"예수님은 나귀 새끼를 타고 예루살렘에 들어가셨어요.","en":"Jesus entered Jerusalem riding on a donkey's colt."}},{"c":"basic","q":{"ko":"예수님의 아버지 요셉은 어부였다.","en":"Jesus's father Joseph was a fisherman."},"a":false,"e":{"ko":"요셉은 목수였고, 베드로가 어부였어요.","en":"Joseph was a carpenter; Peter was the fisherman."}},{"c":"basic","q":{"ko":"성경에서 가장 긴 책은 요한계시록이다.","en":"The longest book of the Bible is Revelation."},"a":false,"e":{"ko":"성경에서 가장 긴 책은 150편으로 된 시편이에요.","en":"The longest book of the Bible is Psalms, with its 150 psalms."}},{"c":"basic","q":{"ko":"예수님은 부활하신 뒤 사흘 만에 승천하셨다.","en":"After rising again, Jesus ascended to heaven three days later."},"a":false,"e":{"ko":"예수님은 사십 일 동안 제자들을 만나신 뒤 승천하셨어요.","en":"Jesus met with His disciples for forty days before ascending."}},{"c":"basic","q":{"ko":"초대교회 최초의 순교자는 베드로이다.","en":"The first martyr of the early church was Peter."},"a":false,"e":{"ko":"집사 스데반이 최초의 순교자예요.","en":"Stephen the deacon was the first martyr."}},{"c":"basic","q":{"ko":"예수님은 세례 요한에게 세례를 베풀어 주셨다.","en":"Jesus baptized John the Baptist."},"a":false,"e":{"ko":"반대예요. 세례 요한이 예수님께 세례를 베풀었어요.","en":"The other way around — John the Baptist baptized Jesus."}},{"c":"basic","q":{"ko":"예수님은 가나 혼인 잔치에서 떡을 포도주로 바꾸셨다.","en":"At the wedding in Cana, Jesus turned bread into wine."},"a":false,"e":{"ko":"물을 포도주로 바꾸셨어요.","en":"He turned water into wine."}},{"c":"basic","q":{"ko":"베드로는 원래 세리였다.","en":"Peter was originally a tax collector."},"a":false,"e":{"ko":"베드로는 어부였고, 세리였던 제자는 마태예요.","en":"Peter was a fisherman; Matthew was the tax collector among the disciples."}},{"c":"basic","q":{"ko":"노아가 방주에서 처음 내보낸 새는 비둘기이다.","en":"The first bird Noah sent out from the ark was a dove."},"a":false,"e":{"ko":"노아는 먼저 까마귀를 내보내고, 뒤에 비둘기를 내보냈어요.","en":"Noah first sent out a raven, and later a dove."}},{"c":"basic","q":{"ko":"예수님은 안식일에는 병자를 고치지 않으셨다.","en":"Jesus did not heal the sick on the Sabbath."},"a":false,"e":{"ko":"예수님은 안식일에도 병자를 고치셨어요.","en":"Jesus healed the sick on the Sabbath too."}},{"c":"basic","q":{"ko":"초대교회는 로마에서 시작되었다.","en":"The early church began in Rome."},"a":false,"e":{"ko":"오순절 성령 강림으로 예루살렘에서 시작되었어요.","en":"It began in Jerusalem with the coming of the Holy Spirit at Pentecost."}},{"c":"basic","q":{"ko":"예수님은 열두 제자를 전도 여행에 보내지 않으셨다.","en":"Jesus did not send the twelve disciples out on a mission."},"a":false,"e":{"ko":"예수님은 열두 제자를 보내 복음을 전하게 하셨어요.","en":"Jesus sent out the Twelve to preach the gospel."}},{"c":"trap","q":{"ko":"열두 제자 중에는 세리였던 마태가 있다.","en":"Among the twelve disciples was Matthew, a former tax collector."},"a":true,"e":{"ko":"세리 마태는 예수님의 부름을 받아 제자가 되었어요.","en":"Matthew the tax collector was called by Jesus and became a disciple."}},{"c":"trap","q":{"ko":"베드로의 원래 이름은 시몬이다.","en":"Peter's original name was Simon."},"a":true,"e":{"ko":"예수님이 시몬에게 베드로(반석)라는 새 이름을 주셨어요.","en":"Jesus gave Simon the new name Peter, meaning “rock.”"}},{"c":"trap","q":{"ko":"베드로가 예수님을 세 번 부인한 뒤에 닭이 울었다.","en":"After Peter denied Jesus three times, a rooster crowed."},"a":true,"e":{"ko":"예수님이 미리 말씀하신 대로 세 번 부인하고 닭이 울었어요.","en":"Just as Jesus had foretold, Peter denied Him three times and the rooster crowed."}},{"c":"trap","q":{"ko":"예수님은 안식일이 사람을 위하여 있다고 하셨다.","en":"Jesus said the Sabbath was made for man."},"a":true,"e":{"ko":"'안식일은 사람을 위하여 있는 것이요' 마가복음 2장 27절이에요.","en":"“The Sabbath was made for man” — Mark 2:27."}},{"c":"trap","q":{"ko":"가룟 유다는 예수님이 세우신 열두 제자 중 하나이다.","en":"Judas Iscariot was one of the twelve disciples Jesus appointed."},"a":true,"e":{"ko":"가룟 유다도 열두 제자 가운데 한 명이었어요.","en":"Judas Iscariot was one of the Twelve."}},{"c":"trap","q":{"ko":"예수님이 십자가에 달리셨을 때 십자가 위 죄패에는 '유대인의 왕 나사렛 예수'라고 적혀 있었다.","en":"The sign on Jesus's cross read, “Jesus of Nazareth, the King of the Jews.”"},"a":true,"e":{"ko":"빌라도가 붙인 죄패를 여러 언어로 적었어요.","en":"Pilate's sign was written in several languages."}},{"c":"trap","q":{"ko":"예수님과 함께 십자가에 못 박힌 두 사람은 죄수였다.","en":"The two men crucified with Jesus were criminals."},"a":true,"e":{"ko":"좌우에 강도 두 명이 함께 달렸어요.","en":"Two robbers were crucified with Him, one on each side."}},{"c":"trap","q":{"ko":"도마는 처음에는 예수님의 부활을 믿지 않았다.","en":"Thomas did not believe in Jesus's resurrection at first."},"a":true,"e":{"ko":"도마는 못 자국을 만져 보고서야 '나의 주님'이라고 했어요.","en":"Thomas believed only after touching the nail marks and saying, “My Lord!”"}},{"c":"trap","q":{"ko":"베데스다 못가의 병자는 38년 동안 병을 앓았다.","en":"The invalid by the pool of Bethesda had been ill for 38 years."},"a":true,"e":{"ko":"서른여덟 해를 병석에 있던 사람을 고치셨어요.","en":"Jesus healed a man who had been ill for thirty-eight years."}},{"c":"trap","q":{"ko":"예수님이 십자가에서 숨을 거두실 때 성전 휘장이 둘로 찢어졌다.","en":"When Jesus died on the cross, the temple curtain was torn in two."},"a":true,"e":{"ko":"성전 휘장이 위에서 아래까지 둘로 찢어졌어요.","en":"The temple curtain was torn in two from top to bottom."}},{"c":"trap","q":{"ko":"바울은 로마 시민권자였다.","en":"Paul was a Roman citizen."},"a":true,"e":{"ko":"바울은 로마 시민권 덕에 재판을 받을 수 있었어요.","en":"Paul's Roman citizenship allowed him to stand trial."}},{"c":"trap","q":{"ko":"예수님이 부활하신 날은 주일(일요일) 아침이다.","en":"Jesus rose on Sunday morning, the first day of the week."},"a":true,"e":{"ko":"안식일 다음 날 새벽에 예수님이 살아나셨어요.","en":"Jesus rose at dawn on the day after the Sabbath."}},{"c":"trap","q":{"ko":"베드로는 예수님이 발을 씻기실 때 \"내 발은 절대로 씻지 못하시리이다\"라고 했다.","en":"When Jesus washed His disciples' feet, Peter said, “You shall never wash my feet.”"},"a":true,"e":{"ko":"그러나 곧 \"주여 내 발뿐 아니라 손과 머리도\"라고 했어요.","en":"But soon he said, “Lord, not my feet only, but also my hands and my head!”"}},{"c":"trap","q":{"ko":"예수님은 십자가에서 \"아버지 저들을 사하여 주옵소서\"라고 기도하셨다.","en":"On the cross Jesus prayed, “Father, forgive them.”"},"a":true,"e":{"ko":"원수까지 용서해 달라고 기도하신 말씀이에요.","en":"He prayed even for His enemies to be forgiven."}},{"c":"trap","q":{"ko":"십계명은 하나님께서 친히 두 돌판에 써서 모세에게 주셨다.","en":"God Himself wrote the Ten Commandments on two stone tablets and gave them to Moses."},"a":true,"e":{"ko":"하나님이 손가락으로 새긴 두 돌판을 모세가 받았어요.","en":"Moses received the two tablets inscribed by the finger of God."}},{"c":"trap","q":{"ko":"예수님의 열두 제자 중에는 바울도 있다.","en":"Paul was also one of Jesus's twelve disciples."},"a":false,"e":{"ko":"바울은 열두 제자가 아니라, 부활하신 예수님을 만난 뒤 사도가 되었어요.","en":"Paul was not one of the Twelve; he became an apostle after meeting the risen Jesus."}},{"c":"trap","q":{"ko":"베들레헴은 갈릴리 지방에 있다.","en":"Bethlehem is in the region of Galilee."},"a":false,"e":{"ko":"베들레헴은 유대 지방, 나사렛은 갈릴리 지방에 있어요.","en":"Bethlehem is in Judea; Nazareth is in Galilee."}},{"c":"trap","q":{"ko":"동방박사는 세 명이고 이름도 성경에 나온다.","en":"There were three Magi, and their names appear in the Bible."},"a":false,"e":{"ko":"성경은 동방박사가 몇 명인지, 이름이 무엇인지 말하지 않아요.","en":"The Bible does not say how many Magi there were or what their names were."}},{"c":"trap","q":{"ko":"다윗은 이스라엘의 첫 번째 왕이다.","en":"David was the first king of Israel."},"a":false,"e":{"ko":"첫 왕은 사울이고, 다윗은 두 번째 왕이에요.","en":"Saul was the first king; David was the second."}},{"c":"trap","q":{"ko":"사울 왕은 다윗의 아들이다.","en":"King Saul was David's son."},"a":false,"e":{"ko":"사울은 이스라엘의 첫 왕이고, 다윗의 아들은 솔로몬이에요.","en":"Saul was Israel's first king, and David's son was Solomon."}},{"c":"trap","q":{"ko":"십계명의 첫째 계명은 \"네 부모를 공경하라\"이다.","en":"The first of the Ten Commandments is “Honor your father and mother.”"},"a":false,"e":{"ko":"첫째는 \"다른 신을 두지 말라\"이고, 부모 공경은 다섯째 계명이에요.","en":"The first is “You shall have no other gods”; honoring parents is the fifth."}},{"c":"trap","q":{"ko":"다윗은 사울을 죽이고 왕이 되었다.","en":"David became king by killing Saul."},"a":false,"e":{"ko":"다윗은 사울을 해치지 않았고, 사울이 전사한 뒤 왕이 되었어요.","en":"David never harmed Saul; he became king after Saul died in battle."}},{"c":"trap","q":{"ko":"노아의 방주에는 모든 짐승이 똑같이 암수 한 쌍씩만 들어갔다.","en":"On Noah's ark, every kind of animal entered as exactly one pair, male and female."},"a":false,"e":{"ko":"정결한 짐승은 일곱 쌍, 부정한 짐승은 한 쌍씩 들어갔어요.","en":"Clean animals went in seven pairs each, unclean animals in one pair each."}},{"c":"trap","q":{"ko":"착한 사마리아인 비유에서 다친 사람을 도운 사람은 제사장이다.","en":"In the parable of the Good Samaritan, the person who helped the wounded man was a priest."},"a":false,"e":{"ko":"제사장과 레위인은 지나쳤고, 사마리아 사람이 도왔어요.","en":"The priest and the Levite passed by; a Samaritan stopped to help."}},{"c":"trap","q":{"ko":"탕자의 비유에서 아버지는 돌아온 아들을 내쫓았다.","en":"In the parable of the prodigal son, the father drove out his returning son."},"a":false,"e":{"ko":"아버지는 달려가 아들을 안고 잔치를 베풀었어요.","en":"The father ran to embrace his son and threw a feast."}},{"c":"trap","q":{"ko":"예수님이 태어나실 때 이름을 '임마누엘'로 지으라고 하셨다.","en":"When Jesus was born, He was to be named Immanuel."},"a":false,"e":{"ko":"이름은 '예수'예요. 임마누엘은 '하나님이 우리와 함께 계시다'라는 뜻이에요.","en":"His name is Jesus. Immanuel means “God with us.”"}},{"c":"trap","q":{"ko":"예수님이 체포되실 때 제자들이 모두 끝까지 곁을 지켰다.","en":"When Jesus was arrested, all the disciples stayed by His side to the end."},"a":false,"e":{"ko":"제자들은 모두 예수님을 버리고 도망쳤어요.","en":"All the disciples abandoned Jesus and fled."}},{"c":"trap","q":{"ko":"엠마오로 가던 두 제자는 길에서 부활하신 예수님을 바로 알아보았다.","en":"The two disciples on the road to Emmaus recognized the risen Jesus at once."},"a":false,"e":{"ko":"처음에는 알아보지 못하고, 떡을 떼실 때에야 알아봤어요.","en":"They did not recognize Him at first; they knew Him only when He broke the bread."}},{"c":"trap","q":{"ko":"예수님은 모세의 율법을 폐하러 오셨다고 하셨다.","en":"Jesus said He came to abolish the Law of Moses."},"a":false,"e":{"ko":"예수님은 율법을 폐하러 온 것이 아니라 완성하러 오셨다고 하셨어요.","en":"Jesus said He came not to abolish the Law, but to fulfill it."}},{"c":"trap","q":{"ko":"세례 요한은 예수님의 부활을 직접 목격하고 전했다.","en":"John the Baptist witnessed and proclaimed Jesus's resurrection."},"a":false,"e":{"ko":"세례 요한은 예수님의 공생애 중에 헤롯에게 목 베임을 당했어요.","en":"John the Baptist was beheaded by Herod during Jesus's ministry."}},{"c":"trivia","q":{"ko":"'그리스도'는 '기름 부음 받은 자'라는 뜻이다.","en":"“Christ” means “the anointed one.”"},"a":true,"e":{"ko":"히브리어 '메시아'와 같은 뜻이에요.","en":"It has the same meaning as the Hebrew word “Messiah.”"}},{"c":"trivia","q":{"ko":"성령의 열매는 모두 아홉 가지이다.","en":"There are nine fruits of the Holy Spirit in all."},"a":true,"e":{"ko":"갈라디아서 5장 22절에 아홉 가지 열매가 나와요.","en":"Galatians 5:22 lists nine fruits."}},{"c":"trivia","q":{"ko":"'아멘'은 '진실로 그렇습니다'라는 뜻이다.","en":"“Amen” means “truly, so be it.”"},"a":true,"e":{"ko":"히브리어 '아멘'은 '진실로 그렇습니다'라는 뜻이에요.","en":"The Hebrew word “Amen” means “truly, it is so.”"}},{"c":"trivia","q":{"ko":"'할렐루야'는 '여호와를 찬양하라'라는 뜻이다.","en":"“Hallelujah” means “Praise the Lord.”"},"a":true,"e":{"ko":"히브리어로 '여호와를 찬양하라'는 뜻이에요.","en":"In Hebrew it means “Praise the LORD.”"}},{"c":"trivia","q":{"ko":"'임마누엘'은 '하나님이 우리와 함께 계시다'라는 뜻이다.","en":"“Immanuel” means “God is with us.”"},"a":true,"e":{"ko":"마태복음 1장에 나오는 이름이에요.","en":"It is the name that appears in Matthew 1."}},{"c":"trivia","q":{"ko":"사도행전의 저자는 누가이다.","en":"The author of Acts is Luke."},"a":true,"e":{"ko":"누가가 누가복음에 이어 사도행전을 기록했어요.","en":"Luke wrote Acts as a sequel to the Gospel of Luke."}},{"c":"trivia","q":{"ko":"구약성경은 히브리어로, 신약성경은 헬라어로 주로 기록되었다.","en":"The Old Testament was written mainly in Hebrew and the New Testament in Greek."},"a":true,"e":{"ko":"구약은 히브리어, 신약은 헬라어(그리스어)로 쓰였어요.","en":"The Old Testament was written in Hebrew and the New Testament in Greek (Hellenistic Greek)."}},{"c":"trivia","q":{"ko":"'사랑은 오래 참고 사랑은 온유하며'는 고린도전서 13장의 말씀이다.","en":"“Love is patient, love is kind” is from 1 Corinthians 13."},"a":true,"e":{"ko":"고린도전서 13장은 '사랑장'으로 불려요.","en":"1 Corinthians 13 is known as the “love chapter.”"}},{"c":"trivia","q":{"ko":"신약성경에서 가장 많은 편지를 쓴 사도는 바울이다.","en":"The apostle who wrote the most letters in the New Testament is Paul."},"a":true,"e":{"ko":"바울은 여러 교회에 편지를 보내 신약의 많은 부분을 남겼어요.","en":"Paul wrote letters to many churches, leaving us much of the New Testament."}},{"c":"trivia","q":{"ko":"사순절은 부활절 전 주님의 고난을 묵상하는 기간이다.","en":"Lent is the season before Easter for reflecting on the Lord's suffering."},"a":true,"e":{"ko":"재의 수요일부터 부활절 전날까지 사십 일 동안 묵상해요.","en":"It is the forty days from Ash Wednesday to the day before Easter."}},{"c":"trivia","q":{"ko":"성령의 열매는 모두 12가지이다.","en":"There are twelve fruits of the Holy Spirit in all."},"a":false,"e":{"ko":"갈라디아서 5장에는 사랑, 희락, 화평 등 아홉 가지 열매가 나와요.","en":"Galatians 5 lists nine fruits, including love, joy, and peace."}},{"c":"trivia","q":{"ko":"예수님이 십자가에 달리신 때는 유월절이 아니었다.","en":"Jesus was crucified at a time that was not Passover."},"a":false,"e":{"ko":"예수님은 유월절에 십자가에 달리셨어요.","en":"Jesus was crucified at Passover."}},{"c":"trivia","q":{"ko":"부활절은 예수님이 태어나신 날을 기념하는 날이다.","en":"Easter commemorates the day Jesus was born."},"a":false,"e":{"ko":"부활절은 예수님의 부활을, 성탄절은 탄생을 기념해요.","en":"Easter celebrates Jesus's resurrection; Christmas celebrates His birth."}},{"c":"trivia","q":{"ko":"'아멘'은 '미안합니다'라는 뜻이다.","en":"“Amen” means “I'm sorry.”"},"a":false,"e":{"ko":"'아멘'은 '진실로 그렇습니다'라는 뜻이에요.","en":"“Amen” means “truly, it is so.”"}},{"c":"trivia","q":{"ko":"사도행전은 바울이 쓴 복음서이다.","en":"Acts is a Gospel written by Paul."},"a":false,"e":{"ko":"사도행전은 누가가 쓴 책으로, 복음서가 아니라 초대교회의 역사예요.","en":"Acts was written by Luke; it is not a Gospel but the history of the early church."}},{"c":"trivia","q":{"ko":"신약성경의 첫 번째 책은 사도행전이다.","en":"The first book of the New Testament is Acts."},"a":false,"e":{"ko":"신약성경의 첫 번째 책은 마태복음이에요.","en":"The first book of the New Testament is the Gospel of Matthew."}},{"c":"trivia","q":{"ko":"구약성경의 마지막 책은 마태복음이다.","en":"The last book of the Old Testament is Matthew."},"a":false,"e":{"ko":"구약성경의 마지막 책은 말라기예요.","en":"The last book of the Old Testament is Malachi."}},{"c":"trivia","q":{"ko":"주기도문은 사도 바울이 지은 기도이다.","en":"The Lord's Prayer was composed by the apostle Paul."},"a":false,"e":{"ko":"주기도문은 예수님이 제자들에게 가르쳐 주신 기도예요.","en":"The Lord's Prayer is the prayer Jesus taught His disciples."}},{"c":"trivia","q":{"ko":"'할렐루야'는 '감사합니다'라는 뜻이다.","en":"“Hallelujah” means “Thank you.”"},"a":false,"e":{"ko":"'할렐루야'는 '여호와를 찬양하라'는 뜻이에요.","en":"“Hallelujah” means “Praise the Lord.”"}},{"c":"trivia","q":{"ko":"십계명은 모두 12개이다.","en":"There are twelve commandments in the Ten Commandments."},"a":false,"e":{"ko":"십계명은 열 가지 계명이에요.","en":"The Ten Commandments are ten commandments."}}]</script>
 <script>
 (function(){
 'use strict';
 
-/* ───────────── 문제 데이터 ───────────── */
+/* ───────────── 문제 데이터 (한·영) ───────────── */
 var QUESTIONS = [];
 try { QUESTIONS = JSON.parse(document.getElementById('qdata').textContent); } catch(e) { QUESTIONS = []; }
+
+var CATS = {
+  basic:  { ko: '성경 기초',   en: 'Bible Basics' },
+  trap:   { ko: '반전 함정',   en: 'Tricky Twists' },
+  trivia: { ko: '기독교 상식', en: 'Christian Trivia' }
+};
 
 function $(id){ return document.getElementById(id); }
 function fmt(n){ return Number(n).toLocaleString('en-US'); }
 
 var LS_SCORE = 'ox_best_score';
 var LS_COMBO = 'ox_best_combo';
+var LS_LANG  = 'ox_lang';
+
+/* ───────────── 언어 문자열 (KO / EN) ───────────── */
+var I18N = {
+  ko: {
+    title: '1초 컷! 스피드 성경·상식 OX',
+    kicker: '도율파더 성경 퀴즈쇼',
+    heroSmall: '1초 컷!',
+    heroBig: '스피드 성경·상식 OX',
+    heroTag: '5초의 승부! 손에 땀을 쥐는 OX 서바이벌 퀴즈',
+    bestLabel: '🏆 내 최고 기록',
+    bestEmpty: '아직 기록이 없어요. 첫 도전을 기다려요!',
+    bestValueHtml: function(s, c){ return '<b class="mono">' + fmt(s) + '</b>점 · <b class="mono">' + c + '</b>콤보'; },
+    rule1: '<b>목숨 3개</b> · 틀리거나 시간 초과면 ❤️ 하나씩 사라져요',
+    rule2: '<b>5.0초</b>로 시작! 콤보가 오르면 <b>최소 2.5초</b>까지 빨라져요',
+    rule3: '<b>1.5초 안에 정답</b> → 번개 보너스 <b>+50점</b>',
+    rule4: '<b>5연속 정답</b> → 피버 2배! (정답 100점)',
+    startBtn: '▶ 게임 시작',
+    startFoot: '성경·상식 100문항 · 매판 무작위 출제 · 도율파더',
+    scoreLabel: '점수',
+    comboLabel: '콤보',
+    comboAria: '콤보',
+    qPlaceholder: '문제가 여기에 나와요',
+    qNum: function(n){ return '문제 ' + n; },
+    ansO: '맞다',
+    ansX: '틀리다',
+    ansOAria: 'O 맞다',
+    ansXAria: 'X 틀리다',
+    ansOFull: 'O (맞다)',
+    ansXFull: 'X (틀리다)',
+    explainTimeout: '⏰ 시간 초과!',
+    explainWrong: '❌ 아쉬워요!',
+    answerPrefix: ' 정답은 ',
+    toastLightning: '⚡ 번개 보너스! +50',
+    toastFever: '🔥 피버 2배!',
+    toastRevive: '❤️ 목숨 +1 부활! 이어서 도전!',
+    statScore: '점수',
+    statCombo: '최고 콤보',
+    statCorrect: '맞힌 문제',
+    newRecord: '🎉 신기록 달성!',
+    rankNext: function(name, pts){ return '다음 등급 \'' + name + '\'까지 ' + fmt(pts) + '점!'; },
+    rankMax: '가장 높은 등급을 달성했어요! 🎉',
+    bestLine: function(s, c){ return '내 최고 기록 ' + fmt(s) + '점 · ' + c + '콤보'; },
+    reviveBtn: '📺 광고 보고 목숨 +1 부활하기',
+    reviveNote: '게임당 1회 · 3초 광고를 본 뒤 목숨 1개로 이어서 도전!',
+    copyBtn: '📋 기록 복사해 자랑하기',
+    copyDone: '✅ 복사 완료!',
+    copyShown: '📋 자랑 문구를 펼쳤어요 (길게 눌러 복사)',
+    copyToast: '📋 기록을 복사했어요! 친구에게 자랑해 보세요!',
+    copyHint: '아래 글을 길게 눌러 복사하세요',
+    copyHintOk: '복사했어요! 안 되면 아래 글을 길게 눌러 복사하세요',
+    copyAria: '자랑하기 문구',
+    retryBtn: '🔄 다시 도전',
+    share: function(combo, score){ return '⚡ 1초 컷 성경 OX ' + combo + '콤보 달성! (' + fmt(score) + '점)'; },
+    livesAria: function(n){ return '목숨 ' + n + '개 남음'; },
+    muteToggleAria: '소리 켜기 또는 끄기',
+    muteOnAria: '소리 켜기',
+    muteOffAria: '소리 끄기',
+    startAria: '시작 화면',
+    gameAria: '게임 화면',
+    overAria: '결과 화면',
+    ladderAria: '등급 순서',
+    timerAria: '남은 시간',
+    langGroup: '언어 선택',
+    adBox: '320×50 · 실제 배포 시 애드센스/애드몹 연결 영역',
+    adBoxAria: '광고 슬롯 320 곱하기 50',
+    adModalAria: '광고 보고 목숨 더하기',
+    adKicker: '📺 광고 보고 목숨 +1',
+    adZoneLabel: '보상형 광고 영역',
+    adZoneSub: '곧 게임으로 돌아갑니다',
+    adDesc: '시청을 마치면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!',
+    adFake: '프로토타입 · 실제 배포 시 애드몹 보상형 광고가 이 자리에 재생됩니다'
+  },
+  en: {
+    title: '1-Second Bible & Trivia OX',
+    kicker: 'DoyulFather Bible Quiz Show',
+    heroSmall: '1-SECOND!',
+    heroBig: 'Bible & Trivia OX',
+    heroTag: 'A 5-second showdown! The heart-pounding OX survival quiz',
+    bestLabel: '🏆 My Best Record',
+    bestEmpty: 'No record yet — your first challenge awaits!',
+    bestValueHtml: function(s, c){ return '<b class="mono">' + fmt(s) + '</b> pts · <b class="mono">' + c + '</b> combo'; },
+    rule1: '<b>3 lives</b> · Miss or time out and lose a ❤️',
+    rule2: '<b>5.0s</b> start! Each combo cuts it to as low as <b>2.5s</b>',
+    rule3: 'Answer within <b>1.5s</b> → Lightning Bonus <b>+50</b>',
+    rule4: '<b>5 in a row</b> → Fever 2×! (100 pts each)',
+    startBtn: '▶ START',
+    startFoot: '100 Bible & Trivia questions · Random each round · DoyulFather',
+    scoreLabel: 'SCORE',
+    comboLabel: 'COMBO',
+    comboAria: 'Combo',
+    qPlaceholder: 'Your question will appear here',
+    qNum: function(n){ return 'Q ' + n; },
+    ansO: 'TRUE',
+    ansX: 'FALSE',
+    ansOAria: 'O True',
+    ansXAria: 'X False',
+    ansOFull: 'O (True)',
+    ansXFull: 'X (False)',
+    explainTimeout: '⏰ Time\'s up!',
+    explainWrong: '❌ Not quite!',
+    answerPrefix: ' The answer is ',
+    toastLightning: '⚡ Lightning Bonus! +50',
+    toastFever: '🔥 Fever 2×!',
+    toastRevive: '❤️ +1 Life Revive! Keep going!',
+    statScore: 'SCORE',
+    statCombo: 'MAX COMBO',
+    statCorrect: 'CORRECT',
+    newRecord: '🎉 New Record!',
+    rankNext: function(name, pts){ return fmt(pts) + ' pts to "' + name + '"!'; },
+    rankMax: 'You\'ve reached the top rank! 🎉',
+    bestLine: function(s, c){ return 'My best: ' + fmt(s) + ' pts · ' + c + ' combo'; },
+    reviveBtn: '📺 Watch Ad · +1 Life & Revive',
+    reviveNote: 'Once per game · Watch a 3-second ad, then continue with 1 life!',
+    copyBtn: '📋 Copy & Share My Score',
+    copyDone: '✅ Copied!',
+    copyShown: '📋 Share text shown (long-press to copy)',
+    copyToast: '📋 Score copied! Go show off to your friends!',
+    copyHint: 'Long-press the text below to copy',
+    copyHintOk: 'Copied! If not, long-press the text below to copy',
+    copyAria: 'Share text',
+    retryBtn: '🔄 PLAY AGAIN',
+    share: function(combo, score){ return '⚡ 1-Second Bible OX — ' + combo + ' combo! (' + fmt(score) + ' pts)'; },
+    livesAria: function(n){ return n + (n === 1 ? ' life left' : ' lives left'); },
+    muteToggleAria: 'Mute or unmute sound',
+    muteOnAria: 'Unmute sound',
+    muteOffAria: 'Mute sound',
+    startAria: 'Start screen',
+    gameAria: 'Game screen',
+    overAria: 'Result screen',
+    ladderAria: 'Rank ladder',
+    timerAria: 'Time remaining',
+    langGroup: 'Language',
+    adBox: '320×50 · AdSense/AdMob banner slot for release',
+    adBoxAria: 'Ad slot 320 by 50',
+    adModalAria: 'Watch ad for an extra life',
+    adKicker: '📺 Watch Ad · +1 Life',
+    adZoneLabel: 'REWARDED AD AREA',
+    adZoneSub: 'Returning to the game shortly',
+    adDesc: 'Finish watching to continue with <b>+1 life</b> and your score intact!',
+    adFake: 'Prototype · A real AdMob rewarded ad will play here after release'
+  }
+};
+
+var LANG = 'ko';
+function t(k){ return I18N[LANG][k]; }
 
 var RANKS = [
-  { min: 0,    name: '새싹',             emoji: '🌱', note: '새싹이 돋았어요! 다시 한번 도전해 볼까요?' },
-  { min: 500,  name: '말씀 탐험가',       emoji: '📖', note: '말씀 속으로 한 걸음 들어갔어요!' },
-  { min: 1500, name: '성경 박사',         emoji: '🎓', note: '박사님, 말씀이 술술 통달했어요!' },
-  { min: 3000, name: '전설의 스피드왕',   emoji: '👑', note: '당신은 살아 있는 성경 백과사전!' }
+  { min: 0,    emoji: '🌱', name: { ko: '새싹',           en: 'Sprout' },        note: { ko: '새싹이 돋았어요! 다시 한번 도전해 볼까요?', en: 'A little sprout has emerged! Ready to try again?' } },
+  { min: 500,  emoji: '📖', name: { ko: '말씀 탐험가',     en: 'Word Explorer' }, note: { ko: '말씀 속으로 한 걸음 들어갔어요!', en: 'You took your first step into the Word!' } },
+  { min: 1500, emoji: '🎓', name: { ko: '성경 박사',       en: 'Bible Scholar' }, note: { ko: '박사님, 말씀이 술술 통달했어요!', en: 'Doctor, the Word flows from you with ease!' } },
+  { min: 3000, emoji: '👑', name: { ko: '전설의 스피드왕', en: 'Speed Legend' },  note: { ko: '당신은 살아 있는 성경 백과사전!', en: 'You are a living Bible encyclopedia!' } }
 ];
 
 /* ───────────── 사운드 (AudioContext 없으면 조용히 넘어감) ───────────── */
@@ -1038,10 +1254,13 @@ var S = {
   maxCombo: 0,
   correct: 0,
   answered: 0,
+  qNum: 0,
   reviveUsed: false,
   deck: [],
   deckIdx: 0,
   current: null,
+  explain: null,        /* { kind:'wrong'|'timeout', isO:bool } */
+  newRec: { score: false, combo: false },
   limit: 5.0,
   startedAt: 0,
   raf: 0,
@@ -1052,6 +1271,7 @@ var S = {
 
 var best = { score: 0, combo: 0 };
 var hiddenAt = 0;
+var copyState = { mode: 'idle', execOk: false };   /* idle | done | shown */
 
 /* ───────────── 최고 기록 (읽기는 언제나, 쓰기는 갱신될 때만) ───────────── */
 function readBest(){
@@ -1093,10 +1313,18 @@ function renderBest(){
   var el = $('best-values');
   if (best.score > 0 || best.combo > 0){
     el.classList.remove('empty');
-    el.innerHTML = '<b class="mono">' + fmt(best.score) + '</b>점 · <b class="mono">' + best.combo + '</b>콤보';
+    el.innerHTML = t('bestValueHtml')(best.score, best.combo);
   } else {
     el.classList.add('empty');
-    el.textContent = '아직 기록이 없어요. 첫 도전을 기다려요!';
+    el.textContent = t('bestEmpty');
+  }
+}
+
+function renderRankLadder(){
+  var chips = document.querySelectorAll('[data-rank-chip]');
+  for (var i = 0; i < chips.length; i++){
+    var r = RANKS[parseInt(chips[i].getAttribute('data-rank-chip'), 10)];
+    if (r) chips[i].textContent = r.emoji + ' ' + r.name[LANG];
   }
 }
 
@@ -1108,7 +1336,7 @@ function renderHud(){
     h += '<span class="heart ' + (on ? 'on' : 'off') + '" aria-hidden="true">' + (on ? '❤️' : '🤍') + '</span>';
   }
   $('lives').innerHTML = h;
-  $('lives').setAttribute('aria-label', '목숨 ' + Math.max(0, Math.min(3, S.lives)) + '개 남음');
+  $('lives').setAttribute('aria-label', t('livesAria')(Math.max(0, Math.min(3, S.lives))));
   $('score').textContent = fmt(S.score);
   $('combo-num').textContent = S.combo;
   var cb = $('combo-badge');
@@ -1193,15 +1421,23 @@ function prepareDeck(){
   S.deckIdx = 0;
 }
 
+function renderQuestion(){
+  var q = S.current;
+  if (!q) return;
+  $('q-cat').textContent = (CATS[q.c] && CATS[q.c][LANG]) ? CATS[q.c][LANG] : q.c;
+  $('q-num').textContent = t('qNum')(S.qNum);
+  $('q-text').textContent = q.q[LANG];
+}
+
 function nextQuestion(){
   if (!QUESTIONS.length) return;
   if (S.deckIdx >= S.deck.length) prepareDeck();
   var q = QUESTIONS[S.deck[S.deckIdx++]];
   S.current = q;
+  S.qNum = S.answered + 1;
+  S.explain = null;
 
-  $('q-cat').textContent = q.c;
-  $('q-num').textContent = '문제 ' + (S.answered + 1);
-  $('q-text').textContent = q.q;
+  renderQuestion();
 
   var card = $('q-card');
   card.classList.remove('enter');
@@ -1232,13 +1468,20 @@ function markWrong(pick){
   $(S.current.a ? 'btn-o' : 'btn-x').classList.add('reveal-correct');
 }
 
+function renderExplanation(){
+  if (!S.explain || !S.current) return;
+  var q = S.current;
+  var head = $('explain-head');
+  var pre = S.explain.kind === 'timeout' ? t('explainTimeout') : t('explainWrong');
+  head.textContent = pre + t('answerPrefix') + (q.a ? t('ansOFull') : t('ansXFull'));
+  head.className = 'explain-head ' + (q.a ? 'is-o' : 'is-x');
+  $('explain-text').textContent = q.e[LANG];
+}
+
 function showExplanation(kind){
   var q = S.current;
-  var ans = q.a ? 'O (맞다)' : 'X (틀리다)';
-  var head = $('explain-head');
-  head.textContent = (kind === 'timeout' ? '⏰ 시간 초과!' : '❌ 아쉬워요!') + ' 정답은 ' + ans;
-  head.className = 'explain-head ' + (q.a ? 'is-o' : 'is-x');
-  $('explain-text').textContent = q.e;
+  S.explain = { kind: kind, isO: !!q.a };
+  renderExplanation();
   var ex = $('q-explain');
   ex.hidden = false;
   ex.classList.remove('enter');
@@ -1279,8 +1522,8 @@ function onAnswer(pick){
     sound.correct();
     var feverStart = (S.combo >= 5 && S.combo % 5 === 0);
     var msgs = [];
-    if (lightning){ sound.lightning(); msgs.push('⚡ 번개 보너스! +50'); }
-    if (feverStart){ sound.fever(); msgs.push('🔥 피버 2배!'); }
+    if (lightning){ sound.lightning(); msgs.push(t('toastLightning')); }
+    if (feverStart){ sound.fever(); msgs.push(t('toastFever')); }
     if (msgs.length) showToast(msgs.join('  '), feverStart ? 'fever' : 'lightning');
 
     S.feedbackTimer = window.setTimeout(function(){
@@ -1333,33 +1576,39 @@ function nextRankFor(score){
 }
 
 /* ───────────── 게임 오버 ───────────── */
+function renderOver(){
+  var rank = rankFor(S.score);
+  $('rank-medal').textContent = rank.emoji;
+  $('rank-title').textContent = rank.name[LANG];
+  $('rank-note').textContent = rank.note[LANG];
+  $('r-score').textContent = fmt(S.score);
+  $('r-combo').textContent = S.maxCombo;
+  $('r-correct').textContent = S.correct + ' / ' + S.answered;
+  $('new-record').hidden = !(S.newRec.score || S.newRec.combo);
+
+  var nxt = nextRankFor(S.score);
+  if (nxt){
+    $('rank-next').textContent = t('rankNext')(nxt.name[LANG], nxt.min - S.score);
+  } else {
+    $('rank-next').textContent = t('rankMax');
+  }
+  $('best-line').textContent = t('bestLine')(best.score, best.combo);
+
+  $('revive-wrap').hidden = S.reviveUsed;
+  renderCopyUI();
+}
+
 function gameOver(){
   S.phase = 'over';
   window.clearTimeout(S.feedbackTimer);
   window.cancelAnimationFrame(S.raf);
 
   var rec = saveBestIfNeeded();
-
-  var rank = rankFor(S.score);
-  $('rank-medal').textContent = rank.emoji;
-  $('rank-title').textContent = rank.name;
-  $('rank-note').textContent = rank.note;
-  $('r-score').textContent = fmt(S.score);
-  $('r-combo').textContent = S.maxCombo;
-  $('r-correct').textContent = S.correct + ' / ' + S.answered;
-  $('new-record').hidden = !(rec.score || rec.combo);
-
-  var nxt = nextRankFor(S.score);
-  if (nxt){
-    $('rank-next').textContent = '다음 등급 \'' + nxt.name + '\'까지 ' + fmt(nxt.min - S.score) + '점!';
-  } else {
-    $('rank-next').textContent = '가장 높은 등급을 달성했어요! 🎉';
-  }
-  $('best-line').textContent = '내 최고 기록 ' + fmt(best.score) + '점 · ' + best.combo + '콤보';
-
-  $('revive-wrap').hidden = S.reviveUsed;
-  $('btn-copy').textContent = '📋 기록 복사해 자랑하기';
+  S.newRec = rec;
+  copyState = { mode: 'idle', execOk: false };
   $('copy-fallback').hidden = true;
+
+  renderOver();
 
   showScreen('over');
   sound.gameOver();
@@ -1379,8 +1628,11 @@ function startGame(){
   S.maxCombo = 0;
   S.correct = 0;
   S.answered = 0;
+  S.qNum = 0;
   S.reviveUsed = false;
   S.phase = 'idle';
+  S.explain = null;
+  S.newRec = { score: false, combo: false };
 
   $('ad-modal').hidden = true;
   document.body.classList.remove('modal-open');
@@ -1440,13 +1692,23 @@ function finishRevive(){
   renderHud();
   showScreen('game');
   sound.revive();
-  showToast('❤️ 목숨 +1 부활! 이어서 도전!', 'revive');
+  showToast(t('toastRevive'), 'revive');
   nextQuestion();
 }
 
 /* ───────────── 기록 복사해 자랑하기 ───────────── */
 function getShareText(){
-  return '⚡ 1초 컷 성경 OX ' + S.maxCombo + '콤보 달성! (' + fmt(S.score) + '점)';
+  return t('share')(S.maxCombo, S.score);
+}
+
+function renderCopyUI(){
+  $('btn-copy').textContent = copyState.mode === 'done'
+    ? t('copyDone')
+    : (copyState.mode === 'shown' ? t('copyShown') : t('copyBtn'));
+  if (!$('copy-fallback').hidden){
+    $('copy-hint').textContent = copyState.execOk ? t('copyHintOk') : t('copyHint');
+    $('copy-text').textContent = getShareText();
+  }
 }
 
 var copyBusy = false;
@@ -1505,31 +1767,34 @@ function selectNodeText(el){
 }
 
 function onCopyDone(ok, text){
-  var btn = $('btn-copy');
   var fb = $('copy-fallback');
   if (ok){
-    btn.textContent = '✅ 복사 완료!';
+    copyState = { mode: 'done', execOk: true };
     fb.hidden = true;
-    showToast('📋 기록을 복사했어요! 친구에게 자랑해 보세요!', 'copied');
+    renderCopyUI();
+    showToast(t('copyToast'), 'copied');
     sound.copy();
     window.setTimeout(function(){
-      if (S.screen === 'over') btn.textContent = '📋 기록 복사해 자랑하기';
+      if (S.screen === 'over' && copyState.mode === 'done'){
+        copyState.mode = 'idle';
+        renderCopyUI();
+      }
     }, 1800);
     return;
   }
 
   /* 클립보드 객체가 없는 화면: 자랑 문구를 선택 가능한 글자로 펴 보여 주고, 길게 눌러 복사하게 한다 */
   var execOk = execCopy(text);
-  $('copy-text').textContent = text;
-  $('copy-hint').textContent = execOk
-    ? '복사했어요! 안 되면 아래 글을 길게 눌러 복사하세요'
-    : '아래 글을 길게 눌러 복사하세요';
+  copyState = { mode: 'shown', execOk: execOk };
   fb.hidden = false;
+  renderCopyUI();
   selectNodeText($('copy-text'));
-  btn.textContent = '📋 자랑 문구를 펼쳤어요 (길게 눌러 복사)';
   sound.copy();
   window.setTimeout(function(){
-    if (S.screen === 'over') btn.textContent = '📋 기록 복사해 자랑하기';
+    if (S.screen === 'over' && copyState.mode === 'shown'){
+      copyState.mode = 'idle';
+      renderCopyUI();
+    }
   }, 2600);
 }
 
@@ -1537,7 +1802,7 @@ function onCopyDone(ok, text){
 function updateMuteButtons(){
   var muted = sound.isMuted();
   var txt = muted ? '🔇' : '🔊';
-  var label = muted ? '소리 켜기' : '소리 끄기';
+  var label = muted ? t('muteOnAria') : t('muteOffAria');
   $('btn-mute').textContent = txt;
   $('btn-mute-start').textContent = txt;
   $('btn-mute').setAttribute('aria-label', label);
@@ -1547,6 +1812,54 @@ function toggleMute(){
   sound.toggle();
   if (!sound.isMuted()) sound.copy();
   updateMuteButtons();
+}
+
+/* ───────────── 언어 적용 / 전환 ───────────── */
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.title = t('title');
+
+  var i, els;
+  els = document.querySelectorAll('[data-i18n]');
+  for (i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i18n'));
+  els = document.querySelectorAll('[data-i18n-html]');
+  for (i = 0; i < els.length; i++) els[i].innerHTML = t(els[i].getAttribute('data-i18n-html'));
+  els = document.querySelectorAll('[data-i18n-aria]');
+  for (i = 0; i < els.length; i++) els[i].setAttribute('aria-label', t(els[i].getAttribute('data-i18n-aria')));
+  els = document.querySelectorAll('[data-lang]');
+  for (i = 0; i < els.length; i++){
+    els[i].setAttribute('aria-pressed', els[i].getAttribute('data-lang') === LANG ? 'true' : 'false');
+  }
+
+  renderRankLadder();
+  renderBest();
+  updateMuteButtons();
+  renderHud();
+
+  if (S.screen === 'game' && S.current){
+    renderQuestion();
+    if (S.explain) renderExplanation();
+  }
+  if (S.screen === 'over') renderOver();
+  renderCopyUI();
+}
+
+function detectLang(){
+  var saved = null;
+  try { saved = window.localStorage.getItem(LS_LANG); } catch(e){}
+  if (saved === 'ko' || saved === 'en') return saved;
+  var nav = '';
+  try { nav = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase(); } catch(e){}
+  return nav.indexOf('ko') === 0 ? 'ko' : 'en';
+}
+
+function setLang(l, persist){
+  if (l !== 'ko' && l !== 'en') return;
+  LANG = l;
+  if (persist){
+    try { window.localStorage.setItem(LS_LANG, l); } catch(e){}
+  }
+  applyLang();
 }
 
 /* ───────────── 이벤트 연결 ───────────── */
@@ -1566,6 +1879,18 @@ $('btn-o').addEventListener('click', function(){ onAnswer(true); });
 $('btn-x').addEventListener('click', function(){ onAnswer(false); });
 $('btn-mute').addEventListener('click', toggleMute);
 $('btn-mute-start').addEventListener('click', toggleMute);
+
+(function bindLangButtons(){
+  var btns = document.querySelectorAll('[data-lang]');
+  for (var i = 0; i < btns.length; i++){
+    btns[i].addEventListener('click', function(){
+      var l = this.getAttribute('data-lang');
+      if (l === LANG) return;
+      setLang(l, true);
+      if (!sound.isMuted()) sound.copy();
+    });
+  }
+})();
 
 /* 데스크톱 키보드: O / X 로 답하기, Enter·Space 로 시작 */
 document.addEventListener('keydown', function(e){
@@ -1595,10 +1920,9 @@ document.addEventListener('visibilitychange', function(){
 });
 
 /* ───────────── 시작 ───────────── */
+LANG = detectLang();
 readBest();
-renderBest();
-renderHud();
-updateMuteButtons();
+applyLang();
 showScreen('start');
 
 })();
