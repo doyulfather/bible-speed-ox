@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#052a21">
+<title>1초 컷! 스피드 성경·상식 OX</title>
+<style>
+/*
+  own-look · 이 화면이 무엇인지 먼저 세 가지 소재로 비교한다 (서로 다른 재질·색):
+   1) 가죽 성경책 — 짙은 갈색 가죽 표지에 금박 테두리, 누런 종이 페이지. 차분하지만 '1초 컷' 스피드 승부의 박진감이 죽는다.
+   2) 흰 TV 퀴즈쇼 스튜디오 — 흰 조명과 파란 LED 바. 눈부시고, 밤에 어두운 방에서 보는 어르신 눈에도 부담스럽다.
+   3) 딥 에메랄드 & 골드 퀴즈쇼 무대 — 짙은 에메랄드 벨벳 무대 위로 떨어지는 황금 스포트라이트, 금테 두른 문제 패널,
+      무대 좌우를 지키는 거대한 골드(O)·루비(X) 버튼.  ← 선택
+  선택: 3) 딥 에메랄드 & 골드 퀴즈쇼 무대.
+   - 바탕(ground): 깊은 에메랄드(#073a2d → #052a21 → #031a14)에 위에서 내려오는 골드 스포트라이트 두 줄기와 무대 바닥의 금빛 반사.
+   - 문제 패널: 짙은 에메랄드 유리 + 2px 금테(#f6c453) + 안쪽 얇은 금선, 크림빛(#fff8e7) 큰 글씨로 고대비.
+   - O/X: 골드(#ffd045) 카드에 짙은 에메랄드 'O', 루비(#e5484d) 카드에 크림 'X' — 누르면 3D로 꾹 눌리는 무대 조명 버튼.
+   - 배치: 위 HUD(목숨·점수·콤보) → 타임 게이지 → 무대 중앙 문제 패널 → 엄지 닿는 O/X 버튼 → 맨 아래 고정 광고 띠(320×50).
+     넓은 화면에서는 O | 문제 패널 | X 가 좌우로 펼쳐진 퀴즈쇼 무대가 된다.
+*/
+
+[hidden]{ display:none !important; }
+
+*, *::before, *::after{ box-sizing:border-box; }
+
+:root{
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --ad-h: 66px;
+  --emerald-950:#031510;
+  --emerald-900:#052a21;
+  --emerald-800:#073b2e;
+  --emerald-700:#0b4d3c;
+  --gold:#f6c453;
+  --gold-bright:#ffd863;
+  --gold-pale:#ffeaa6;
+  --cream:#fff8e7;
+  --cream-dim:#e9dcc0;
+  --ruby:#e5484d;
+  --ruby-deep:#b62c35;
+}
+
+html, body{ margin:0; padding:0; overflow-x:hidden; }
+html{ background:#031510; }
+
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  color: var(--cream);
+  font-family:'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  background:
+    radial-gradient(118% 66% at 50% -12%, rgba(255,216,99,.22) 0%, rgba(255,216,99,.06) 36%, transparent 62%),
+    radial-gradient(92% 54% at 50% 110%, rgba(246,196,83,.13), transparent 62%),
+    linear-gradient(180deg, #083d30 0%, #052a21 44%, #031a14 100%);
+  background-attachment: fixed;
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select:none; user-select:none;
+  touch-action: manipulation;
+}
+
+/* 무대 위로 떨어지는 골드 스포트라이트 두 줄기 */
+body::before{
+  content:"";
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    conic-gradient(from 158deg at 22% -8%, transparent 0deg, rgba(255,224,130,.11) 8deg, transparent 16deg, transparent 360deg),
+    conic-gradient(from 184deg at 78% -8%, transparent 0deg, rgba(255,224,130,.11) 8deg, transparent 16deg, transparent 360deg);
+}
+
+#app{
+  position:relative; z-index:1;
+  min-height:100vh; min-height:100dvh;
+  display:flex; flex-direction:column;
+  padding-bottom: calc(var(--ad-h) + var(--safe-b));
+}
+
+#stage{
+  flex:1 1 auto;
+  width:100%; max-width:1060px; margin:0 auto;
+  padding: calc(10px + var(--safe-t)) 14px 12px;
+  display:flex; flex-direction:column;
+  min-width:0;
+}
+
+.screen{
+  flex:1 1 auto;
+  display:flex; flex-direction:column;
+  min-width:0;
+  animation: scrIn .22s ease-out both;
+}
+@keyframes scrIn{ from{ opacity:.35; transform: translateY(6px); } to{ opacity:1; transform:none; } }
+
+.mono{ font-family:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+.jua{ font-family:'Jua', 'Pretendard', sans-serif; }
+
+/* ───────────────────────── 공통: 작은 아이콘 버튼 ───────────────────────── */
+.icon-btn{
+  width:44px; height:44px; flex:0 0 auto;
+  display:grid; place-items:center;
+  border-radius:50%;
+  border:1.5px solid rgba(246,196,83,.55);
+  background: rgba(3,24,18,.55);
+  color: var(--gold-pale);
+  font-size:20px; line-height:1;
+  cursor:pointer;
+  padding:0;
+  transition: transform .08s ease;
+}
+.icon-btn:active{ transform: scale(.93); }
+.icon-btn-sm{ width:38px; height:38px; font-size:17px; }
+
+/* ───────────────────────── 시작 화면 ───────────────────────── */
+#screen-start{
+  position:relative;
+  justify-content:center; align-items:center;
+  text-align:center;
+  gap: 13px;
+  padding: 6px 0 4px;
+}
+.start-mute{ position:absolute; top: 0; right: 0; }
+
+.bolt{
+  width:74px; height:74px;
+  display:grid; place-items:center;
+  border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, #fff3bf 0%, #f6c453 55%, #a8720e 100%);
+  box-shadow: 0 0 0 4px rgba(3,21,16,.85), 0 0 0 6px rgba(246,196,83,.65), 0 0 46px rgba(246,196,83,.55);
+}
+.bolt svg{ width:42px; height:42px; display:block; }
+
+.hero{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+.hero-kicker{
+  margin: 6px 0 0;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: 16px; letter-spacing:.14em;
+  color: var(--gold-pale);
+}
+.hero-title{
+  margin: 0;
+  display:flex; flex-direction:column; gap:2px;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-weight:400;
+  line-height:1.06;
+}
+.hero-title .t-small{
+  font-size: clamp(46px, 13vw, 78px);
+  color: var(--gold-bright);
+  letter-spacing:-.01em;
+  text-shadow: 0 4px 0 #7c5608, 0 0 34px rgba(255,216,99,.55);
+}
+.hero-title .t-big{
+  font-size: clamp(23px, 6.4vw, 36px);
+  color: var(--cream);
+  text-shadow: 0 2px 0 rgba(0,0,0,.35);
+}
+.hero-tag{
+  margin: 3px 0 0;
+  font-size: clamp(15px, 4vw, 18px);
+  font-weight: 600;
+  color: var(--cream-dim);
+}
+
+.best-board{
+  width:100%; max-width: 430px;
+  padding: 11px 16px 12px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(246,196,83,.45);
+  background: linear-gradient(180deg, rgba(11,77,60,.62), rgba(5,42,33,.66));
+  display:flex; flex-direction:column; gap:2px;
+}
+.best-label{ font-family:'Jua', 'Pretendard', sans-serif; font-size: 15px; color: var(--gold-pale); letter-spacing:.04em; }
+.best-values{ font-size: clamp(18px, 5vw, 22px); font-weight: 800; color: var(--cream); }
+.best-values .mono{ color: var(--gold-bright); }
+.best-values.empty{ font-size: clamp(15px, 4.1vw, 17px); font-weight: 600; color: var(--cream-dim); }
+
+.rank-ladder{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap: 4px 5px;
+  width:100%; max-width: 430px;
+}
+.rank-chip{
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: 13px;
+  color: var(--cream);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border:1px solid rgba(246,196,83,.32);
+  background: rgba(3,24,18,.42);
+  white-space: nowrap;
+}
+.rank-arrow{ color: rgba(246,196,83,.55); font-size: 11px; }
+
+.rules{
+  list-style:none; margin:0; padding:0;
+  width:100%; max-width: 430px;
+  display:flex; flex-direction:column; gap: 7px;
+  text-align:left;
+}
+.rules li{
+  display:flex; align-items:flex-start; gap: 9px;
+  font-size: clamp(15px, 4vw, 17px);
+  line-height:1.4;
+  font-weight: 600;
+  color: var(--cream);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(3,24,18,.44);
+  border: 1px solid rgba(246,196,83,.18);
+  word-break: keep-all;
+}
+.rules .ic{ flex:0 0 auto; line-height:1.4; }
+.rules b{ color: var(--gold-bright); font-weight: 800; }
+
+.btn-start{
+  margin-top: 3px;
+  width:100%; max-width: 430px;
+  min-height: 62px;
+  padding: 8px 18px;
+  border:0; border-radius: 999px;
+  cursor:pointer;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: clamp(24px, 6.4vw, 28px);
+  color:#0a2e24;
+  background: linear-gradient(180deg, #ffe98a 0%, #ffd04a 55%, #f2ad1f 100%);
+  box-shadow: 0 7px 0 #97660b, 0 16px 30px rgba(0,0,0,.38), inset 0 2px 0 rgba(255,255,255,.6);
+  transition: transform .08s ease;
+  animation: pulseStart 1.9s ease-in-out infinite;
+}
+.btn-start:active{ transform: translateY(5px); }
+@keyframes pulseStart{
+  0%, 100%{ filter: brightness(1); }
+  50%{ filter: brightness(1.09); }
+}
+.start-foot{
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing:.02em;
+  color: rgba(231,217,184,.72);
+}
+
+/* ───────────────────────── 게임 화면 ───────────────────────── */
+#screen-game{ position:relative; gap: 9px; }
+
+#hud{
+  display:flex; align-items:center; justify-content:space-between;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 1px;
+  min-width:0;
+}
+#lives{ display:flex; gap:1px; font-size: clamp(19px, 5.3vw, 24px); line-height:1; flex:0 0 auto; }
+#lives .heart{ display:inline-block; }
+#lives .heart.off{ opacity:.45; }
+#lives .heart.on{ text-shadow: 0 0 12px rgba(255,90,90,.55); }
+
+.hud-box{ display:flex; align-items:baseline; gap:4px; white-space:nowrap; min-width:0; }
+.hud-label{ font-size: 12px; font-weight:700; color: var(--cream-dim); letter-spacing:.02em; }
+#score{
+  display:inline-block;
+  font-family:'JetBrains Mono', ui-monospace, monospace;
+  font-size: clamp(18px, 5vw, 23px);
+  font-weight:700;
+  color: var(--gold-bright);
+}
+#score.pop{ animation: scorePop .32s ease-out; }
+@keyframes scorePop{ 0%{ transform:scale(1);} 40%{ transform:scale(1.3); color:#fff;} 100%{ transform:scale(1);} }
+
+#combo-badge{
+  display:flex; align-items:baseline; gap:3px;
+  padding: 3px 8px 3px 7px;
+  border-radius: 999px;
+  border:1px solid rgba(246,196,83,.25);
+  background: rgba(3,24,18,.48);
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: clamp(14px, 4vw, 18px);
+  color: var(--cream-dim);
+  flex:0 1 auto;
+}
+#combo-badge .fire{ font-size:.95em; line-height:1; filter: grayscale(1) brightness(1.6); opacity:.55; }
+#combo-badge #combo-num{ font-weight:400; font-size: 1.12em; color: inherit; }
+#combo-badge.on{ color: var(--gold-bright); border-color: rgba(246,196,83,.6); }
+#combo-badge.on .fire{ filter:none; opacity:1; }
+#combo-badge.fever{
+  background: linear-gradient(180deg, #7a2407, #421103);
+  border-color: #ffb02e;
+  color: #ffe9a8;
+  box-shadow: 0 0 16px rgba(255,150,40,.55);
+  animation: feverPulse .7s ease-in-out infinite;
+}
+#fever-x{ display:none; font-family:'JetBrains Mono', ui-monospace, monospace; font-size:.8em; color:#ffd863; }
+#combo-badge.fever #fever-x{ display:inline; }
+@keyframes feverPulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
+
+#timer-wrap{ display:flex; align-items:center; gap:10px; }
+#timer-track{
+  flex:1 1 auto; min-width:0;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.42);
+  border: 1.5px solid rgba(246,196,83,.35);
+  overflow:hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.45);
+}
+#timer-bar{
+  height:100%; width:100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffe27a 0%, #ffc23a 55%, #f59e1b 100%);
+  box-shadow: 0 0 14px rgba(255,200,70,.6);
+  transition: width .06s linear;
+}
+#timer-wrap.warn #timer-bar{ background: linear-gradient(90deg, #ffc23a, #ff8a2a); }
+#timer-wrap.danger #timer-bar{ background: linear-gradient(90deg, #ff8a5c, #ff3b30); }
+#timer-num{
+  flex:0 0 auto; min-width: 3.2ch; text-align:right;
+  font-family:'JetBrains Mono', ui-monospace, monospace;
+  font-size: clamp(17px, 4.6vw, 21px);
+  font-weight:700;
+  color: var(--gold-bright);
+}
+#timer-wrap.danger #timer-num{ color:#ff8f80; animation: numPulse .35s ease-in-out infinite; }
+@keyframes numPulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.14);} }
+
+#play-area{
+  position:relative;
+  flex:1 1 auto;
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas: "card card" "o x";
+  gap: 12px;
+  align-content:center;
+  align-items:stretch;
+  padding: 2px 0;
+  min-width:0;
+}
+
+#q-card{
+  grid-area: card;
+  position:relative;
+  display:flex; flex-direction:column;
+  padding: 16px 16px 18px;
+  border-radius: 24px;
+  border: 2px solid var(--gold);
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(255,216,99,.10), transparent 55%),
+    linear-gradient(180deg, rgba(9,68,53,.96) 0%, rgba(5,43,34,.97) 100%);
+  box-shadow: 0 0 0 1px rgba(255,232,160,.18) inset, 0 16px 34px rgba(0,0,0,.42), 0 0 54px rgba(246,196,83,.10);
+  min-height: 186px;
+  min-width:0;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+#q-card::before{
+  content:"";
+  position:absolute; inset:6px;
+  border-radius:18px;
+  border:1.5px solid rgba(246,196,83,.30);
+  pointer-events:none;
+}
+#q-card.fever{
+  border-color:#ff9d2e;
+  box-shadow: 0 0 0 1px rgba(255,180,90,.25) inset, 0 16px 34px rgba(0,0,0,.42), 0 0 60px rgba(255,140,30,.30);
+}
+#q-card.enter{ animation: cardIn .2s ease-out both; }
+@keyframes cardIn{ from{ opacity:.25; transform: translateY(8px) scale(.985);} to{ opacity:1; transform:none;} }
+
+.q-meta{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; position:relative; }
+#q-cat{
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: 14px;
+  color: var(--gold-bright);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border:1px solid rgba(246,196,83,.5);
+  background: rgba(3,24,18,.5);
+  letter-spacing:.02em;
+  white-space:nowrap;
+}
+#q-num{
+  font-family:'JetBrains Mono', 'Pretendard', monospace;
+  font-size: 12px;
+  color: var(--cream-dim);
+  letter-spacing:.02em;
+  white-space:nowrap;
+}
+
+#q-text{
+  flex:1 1 auto;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  margin: 2px 0 0;
+  font-family:'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-weight: 800;
+  font-size: clamp(22px, 5.9vw, 31px);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  position:relative;
+}
+
+#q-explain{
+  position:relative;
+  margin-top: 12px;
+  padding: 10px 12px 11px;
+  border-radius: 14px;
+  background: rgba(0,0,0,.32);
+  border: 1.5px solid rgba(246,196,83,.5);
+}
+#q-explain.enter{ animation: expIn .2s ease-out both; }
+@keyframes expIn{ from{ opacity:0; transform: translateY(-4px);} to{ opacity:1; transform:none;} }
+.explain-head{
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: 17px;
+  line-height:1.25;
+  margin-bottom: 3px;
+}
+.explain-head.is-o{ color: var(--gold-bright); }
+.explain-head.is-x{ color: #ff9d9d; }
+#explain-text{
+  margin: 0;
+  font-size: clamp(15px, 4.2vw, 18px);
+  line-height:1.45;
+  font-weight: 600;
+  color: #fff0cf;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.ans-btn{
+  position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height: 112px;
+  padding: 6px 8px 10px;
+  border:0; border-radius: 26px;
+  cursor:pointer;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  transition: transform .08s ease, box-shadow .1s ease, filter .18s ease;
+  -webkit-user-select:none; user-select:none;
+  touch-action: manipulation;
+  overflow:hidden;
+  min-width:0;
+}
+.ans-btn .glyph{ font-size: clamp(58px, 15.5vw, 92px); line-height:1; display:block; }
+.ans-btn .txt{ font-size: clamp(15px, 4.2vw, 18px); letter-spacing:.06em; margin-top: 1px; }
+
+#btn-o{
+  grid-area: o;
+  color:#073528;
+  background: linear-gradient(180deg, #fff1a6 0%, #ffd045 45%, #f5a91d 100%);
+  box-shadow: 0 8px 0 #9c690b, 0 16px 26px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.65);
+}
+#btn-x{
+  grid-area: x;
+  color:#fff8e7;
+  background: linear-gradient(180deg, #ff7a76 0%, #e5484d 45%, #bd2c36 100%);
+  box-shadow: 0 8px 0 #79141d, 0 16px 26px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.38);
+}
+#play-area:not(.locked) #btn-o:active{
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #9c690b, 0 8px 12px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.65);
+}
+#play-area:not(.locked) #btn-x:active{
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #79141d, 0 8px 12px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.38);
+}
+#play-area.locked .ans-btn{ pointer-events:none; }
+
+.ans-btn.hit-correct{
+  animation: hitPop .42s ease-out both;
+  outline: 4px solid #fff6d0;
+  outline-offset: -4px;
+  filter: brightness(1.08);
+}
+@keyframes hitPop{ 0%{ transform:scale(1);} 35%{ transform:scale(1.06);} 100%{ transform:scale(1);} }
+
+.ans-btn.hit-wrong{
+  animation: shakeX .42s ease-in-out both;
+  filter: saturate(.8) brightness(.8);
+}
+@keyframes shakeX{ 0%,100%{ transform: translateX(0);} 20%{ transform: translateX(-7px);} 40%{ transform: translateX(6px);} 60%{ transform: translateX(-4px);} 80%{ transform: translateX(3px);} }
+
+.ans-btn.reveal-correct{ animation: revealGlow 1s ease-in-out infinite; }
+@keyframes revealGlow{
+  0%, 100%{ box-shadow: 0 8px 0 rgba(0,0,0,.35), 0 0 0 0 rgba(255,232,140,.75); }
+  50%{ box-shadow: 0 8px 0 rgba(0,0,0,.35), 0 0 0 10px rgba(255,232,140,0); }
+}
+
+.plus-float{
+  position:absolute; left:50%; top:36%;
+  transform: translate(-50%,-50%);
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: clamp(38px, 10vw, 56px);
+  color: var(--gold-bright);
+  text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 22px rgba(255,216,99,.8);
+  pointer-events:none;
+  z-index:6;
+  white-space: nowrap;
+  animation: floatUp .9s ease-out both;
+}
+@keyframes floatUp{
+  0%{ opacity:0; transform: translate(-50%,-20%) scale(.8); }
+  20%{ opacity:1; transform: translate(-50%,-50%) scale(1.1); }
+  100%{ opacity:0; transform: translate(-50%,-160%) scale(1); }
+}
+
+/* ───────────────────────── 토스트 (화면 위에 겹쳐 뜸) ───────────────────────── */
+#toast-layer{
+  position:fixed; left:0; right:0;
+  top: calc(88px + var(--safe-t));
+  z-index:70;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding: 0 14px;
+  pointer-events:none;
+}
+.toast{
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: clamp(19px, 5.2vw, 25px);
+  line-height:1.25;
+  padding: 9px 18px;
+  border-radius: 22px;
+  background: rgba(3,22,17,.93);
+  border: 2px solid var(--gold);
+  color: var(--gold-bright);
+  box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 26px rgba(246,196,83,.35);
+  text-align:center;
+  max-width: 100%;
+  opacity:0;
+  transform: translateY(-10px) scale(.92);
+  transition: opacity .18s ease, transform .22s cubic-bezier(.2,1.4,.4,1);
+}
+.toast.show{ opacity:1; transform: translateY(0) scale(1); }
+.toast.lightning{ color:#fff6b8; border-color:#ffe066; box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 36px rgba(255,224,102,.7); }
+.toast.fever{ background: linear-gradient(180deg, #7a2407, #421103); border-color:#ff9d2e; color:#ffe6a8; box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 40px rgba(255,140,30,.7); }
+.toast.revive{ border-color:#7be3a8; color:#dbffea; }
+.toast.copied{ border-color:#7be3a8; color:#dbffea; }
+body[data-screen="over"] #toast-layer{ top:auto; bottom: calc(var(--ad-h) + var(--safe-b) + 14px); }
+
+/* ───────────────────────── 결과 화면 ───────────────────────── */
+#screen-over{
+  position:relative;
+  justify-content:center; align-items:center;
+  text-align:center;
+  gap: 9px;
+  padding: 4px 0 6px;
+}
+.over-kicker{
+  margin:0;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: 18px; letter-spacing:.16em;
+  color: var(--gold-pale);
+}
+#rank-medal{
+  width: 88px; height: 88px;
+  margin-top: 2px;
+  border-radius:50%;
+  display:grid; place-items:center;
+  font-size: 46px; line-height:1;
+  background: radial-gradient(circle at 35% 28%, #fff6c9 0%, #f6c453 48%, #a06c0d 100%);
+  box-shadow: 0 0 0 4px #063126, 0 0 0 7px var(--gold), 0 0 42px rgba(246,196,83,.55);
+  animation: medalIn .5s cubic-bezier(.2,1.5,.4,1) both;
+}
+@keyframes medalIn{ from{ transform: scale(.4) rotate(-14deg); opacity:0;} to{ transform:none; opacity:1;} }
+#rank-title{
+  margin: 5px 0 0;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-weight:400;
+  font-size: clamp(32px, 8.6vw, 44px);
+  line-height:1.1;
+  color: var(--gold-bright);
+  text-shadow: 0 3px 0 rgba(0,0,0,.4), 0 0 28px rgba(255,216,99,.4);
+}
+#rank-note{ margin:0; font-size: clamp(15px, 4.2vw, 17px); font-weight:600; color: var(--cream-dim); word-break:keep-all; }
+
+.result-stats{
+  display:grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 8px;
+  width:100%; max-width: 430px;
+  margin-top: 3px;
+}
+.stat{
+  padding: 10px 4px 9px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(246,196,83,.35);
+  background: linear-gradient(180deg, rgba(11,77,60,.62), rgba(5,42,33,.66));
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  min-width:0;
+}
+.stat .k{ font-size: 13px; font-weight:700; color: var(--cream-dim); letter-spacing:.02em; white-space:nowrap; }
+.stat .v{
+  font-family:'JetBrains Mono', ui-monospace, monospace;
+  font-weight:700;
+  font-size: clamp(19px, 5.4vw, 26px);
+  color: var(--gold-bright);
+  white-space:nowrap;
+}
+.stat .v.small{ font-size: clamp(16px, 4.6vw, 21px); }
+
+#new-record{
+  margin: 1px 0 0;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: 19px;
+  color:#0a2e24;
+  background: linear-gradient(180deg, #ffe98a, #ffc93c);
+  padding: 4px 15px;
+  border-radius: 999px;
+  box-shadow: 0 0 22px rgba(255,216,99,.55);
+}
+#rank-next{ margin:0; font-size: clamp(14px, 4vw, 16.5px); font-weight:700; color: var(--cream); word-break:keep-all; }
+#best-line{ margin:0; font-size: clamp(13px, 3.8vw, 15px); font-weight:600; color: rgba(233,220,192,.82); }
+
+.over-actions{
+  width:100%; max-width: 430px;
+  display:flex; flex-direction:column; gap: 10px;
+  margin-top: 4px;
+}
+.btn-big{
+  width:100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border:0; border-radius: 18px;
+  cursor:pointer;
+  font-family:'Jua', 'Pretendard', sans-serif;
+  font-size: clamp(19px, 5.1vw, 22px);
+  line-height:1.2;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition: transform .08s ease, box-shadow .08s ease;
+  word-break: keep-all;
+}
+.btn-big:active{ transform: translateY(4px); }
+#btn-revive{
+  color:#fff3c4;
+  background: linear-gradient(180deg, #8a3a10 0%, #5b2307 100%);
+  border: 2px solid var(--gold);
+  box-shadow: 0 5px 0 #2f1103, 0 0 26px rgba(255,170,60,.4);
+  animation: revivePulse 1.5s ease-in-out infinite;
+}
+@keyframes revivePulse{
+  0%, 100%{ box-shadow: 0 5px 0 #2f1103, 0 0 16px rgba(255,170,60,.3); }
+  50%{ box-shadow: 0 5px 0 #2f1103, 0 0 34px rgba(255,180,70,.62); }
+}
+#btn-copy{
+  color:#0a2e24;
+  background: linear-gradient(180deg, #fff1a6 0%, #ffd045 55%, #f2ab1f 100%);
+  box-shadow: 0 5px 0 #97660b;
+}
+#btn-retry{
+  color: var(--cream);
+  background: rgba(3,24,18,.5);
+  border: 2px solid rgba(246,196,83,.55);
+  box-shadow: 0 5px 0 rgba(0,0,0,.35);
+}
+.revive-wrap{ display:flex; flex-direction:column; gap:4px; }
+.mini-note{ margin:0; font-size: 12.5px; font-weight:600; color: rgba(233,220,192,.78); }
+
+.copy-fallback{
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(246,196,83,.5);
+  background: rgba(0,0,0,.32);
+  text-align:left;
+}
+.copy-fallback p{ margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--gold-pale); }
+.copy-text{
+  width:100%;
+  border-radius: 12px;
+  border: 1px solid rgba(246,196,83,.5);
+  background: rgba(3,24,18,.72);
+  color: var(--cream);
+  font-family:'Pretendard', sans-serif;
+  font-size: clamp(16px, 4.4vw, 19px);
+  font-weight: 800;
+  line-height: 1.4;
+  padding: 10px 12px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text; user-select: text;
+  -webkit-touch-callout: default;
+  cursor: text;
+}
+.copy-text::selection{ background: var(--gold); color:#0a2e24; }
+
+/* ───────────────────────── 하단 고정 광고 슬롯 (320×50) ───────────────────────── */
+#ad-slot{
+  position:fixed; left:0; right:0; bottom:0; z-index:50;
+  display:flex; justify-content:center;
+  padding: 7px 0 calc(7px + var(--safe-b));
+  background: linear-gradient(180deg, rgba(3,21,16,.72) 0%, rgba(3,21,16,.96) 42%);
+  border-top: 1px solid rgba(246,196,83,.30);
+}
+.ad-box{
+  width: 320px; max-width:100%; height: 50px;
+  flex: 0 0 auto;
+  display:block;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(246,196,83,.65);
+  background: rgba(255,248,231,.06);
+  color: var(--cream-dim);
+  font-size: clamp(10px, 2.9vw, 12px);
+  line-height: 1.3;
+  text-align:center;
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  column-gap: 5px; row-gap: 0;
+}
+.ad-box .ad-tag{ font-family:'JetBrains Mono', ui-monospace, monospace; font-weight:700; color: var(--gold-bright); letter-spacing:.03em; }
+
+/* ───────────────────────── 광고 보고 부활 모달 ───────────────────────── */
+#ad-modal{
+  position:fixed; inset:0; z-index:100;
+  display:flex; align-items:center; justify-content:center;
+  padding: 20px;
+  background: rgba(1,10,8,.88);
+}
+body.modal-open{ overflow:hidden; }
+.ad-card{
+  width:100%; max-width: 360px;
+  padding: 20px 18px 18px;
+  border-radius: 26px;
+  border: 2px solid var(--gold);
+  background: linear-gradient(180deg, #0b4a3a 0%, #062d23 100%);
+  box-shadow: 0 0 60px rgba(246,196,83,.35), 0 24px 50px rgba(0,0,0,.5);
+  text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap: 10px;
+}
+.ad-kicker{ margin:0; font-family:'Jua', 'Pretendard', sans-serif; font-size: 21px; color: var(--gold-bright); letter-spacing:.03em; }
+.ad-zone{
+  width:100%; height: 156px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(246,196,83,.55);
+  background: rgba(0,0,0,.30);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;
+}
+.ad-zone-label{ font-size: 12.5px; font-weight:700; letter-spacing:.06em; color: rgba(233,220,192,.78); }
+#ad-count{
+  font-family:'JetBrains Mono', ui-monospace, monospace;
+  font-weight:700;
+  font-size: 84px; line-height:1;
+  color: var(--gold-bright);
+  text-shadow: 0 5px 0 rgba(0,0,0,.4), 0 0 40px rgba(255,216,99,.55);
+}
+#ad-count.tick{ animation: countPop .4s ease-out; }
+@keyframes countPop{ 0%{ transform:scale(1.25);} 100%{ transform:scale(1);} }
+.ad-zone-sub{ font-size: 12.5px; font-weight:600; color: var(--cream-dim); }
+.ad-progress{
+  width:100%; height: 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.45);
+  border:1px solid rgba(246,196,83,.4);
+  overflow:hidden;
+}
+#ad-progress-bar{ height:100%; width:0%; background: linear-gradient(90deg, #ffe27a, #f6a623); }
+.ad-desc{ margin:0; font-size: clamp(15px, 4.2vw, 17px); font-weight:700; color: var(--cream); word-break:keep-all; }
+.ad-desc b{ color: var(--gold-bright); }
+.ad-fake{ margin: 0; font-size: 11.5px; line-height:1.4; color: rgba(233,220,192,.7); word-break:keep-all; }
+
+/* ───────────────────────── 넓은 화면: O | 문제 | X 퀴즈쇼 무대 ───────────────────────── */
+@media (min-width: 900px){
+  #stage{ padding-top: calc(16px + var(--safe-t)); }
+  #screen-start{ gap: 11px; }
+  .bolt{ width: 62px; height: 62px; }
+  .bolt svg{ width: 34px; height: 34px; }
+  .rules{ max-width: 660px; display:grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .best-board, .rank-ladder{ max-width: 660px; }
+  #screen-game{ gap: 14px; }
+  #play-area{
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 620px) minmax(150px, 1fr);
+    grid-template-areas: "o card x";
+    align-items:center;
+    gap: 26px;
+  }
+  .ans-btn{ min-height: clamp(180px, 34vh, 300px); border-radius: 34px; }
+  .ans-btn .glyph{ font-size: clamp(96px, 15vh, 150px); }
+  .ans-btn .txt{ font-size: 20px; }
+  #q-card{ min-height: 250px; padding: 24px 26px 26px; }
+  #q-text{ font-size: clamp(26px, 2.6vw, 36px); }
+  #toast-layer{ top: calc(104px + var(--safe-t)); }
+  .plus-float{ font-size: 64px; }
+}
+
+/* ───────────────────────── 짧은 화면: 시작 화면과 게임을 촘촘하게 ───────────────────────── */
+@media (max-height: 680px) and (max-width: 899px){
+  #screen-start{ gap: 6px; }
+  .bolt{ width: 46px; height: 46px; }
+  .bolt svg{ width: 26px; height: 26px; }
+  .hero-kicker{ margin-top: 0; font-size: 13px; }
+  .hero-title .t-small{ font-size: clamp(38px, 10.5vw, 54px); }
+  .hero-tag{ font-size: 13.5px; }
+  .best-board{ padding: 7px 12px 8px; }
+  .rank-chip{ font-size: 12px; padding: 2px 7px; }
+  .rules{ gap: 5px; }
+  .rules li{ padding: 4px 9px; font-size: 13.5px; gap: 7px; }
+  .btn-start{ min-height: 52px; }
+  .start-foot{ display:none; }
+  #q-card{ min-height: 150px; padding: 12px 14px 13px; }
+  .ans-btn{ min-height: 96px; }
+  .ans-btn .glyph{ font-size: clamp(50px, 13vw, 76px); }
+}
+
+@media (max-width: 359px){
+  #lives{ font-size: 17px; }
+  .hud-label{ display:none; }
+  .ans-btn{ min-height: 102px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <main id="stage">
+
+    <!-- ───────────── 시작 화면 ───────────── -->
+    <section id="screen-start" class="screen" aria-label="시작 화면">
+      <button id="btn-mute-start" class="icon-btn start-mute" type="button" aria-label="소리 켜기 또는 끄기">🔊</button>
+
+      <div class="hero">
+        <div class="bolt" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13.4 1.6 3.6 13.5h6.5l-1.5 8.9 9.8-11.9h-6.5l1.5-8.9Z" fill="#fff8e0" stroke="#7a5208" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="hero-kicker">도율파더 성경 퀴즈쇼</p>
+        <h1 class="hero-title">
+          <span class="t-small">1초 컷!</span>
+          <span class="t-big">스피드 성경·상식 OX</span>
+        </h1>
+        <p class="hero-tag">5초의 승부! 손에 땀을 쥐는 OX 서바이벌 퀴즈</p>
+      </div>
+
+      <div class="best-board" id="best-board">
+        <span class="best-label">🏆 내 최고 기록</span>
+        <div class="best-values empty" id="best-values">아직 기록이 없어요. 첫 도전을 기다려요!</div>
+      </div>
+
+      <div class="rank-ladder" aria-label="등급 순서">
+        <span class="rank-chip">🌱 새싹</span>
+        <span class="rank-arrow" aria-hidden="true">▶</span>
+        <span class="rank-chip">📖 말씀 탐험가</span>
+        <span class="rank-arrow" aria-hidden="true">▶</span>
+        <span class="rank-chip">🎓 성경 박사</span>
+        <span class="rank-arrow" aria-hidden="true">▶</span>
+        <span class="rank-chip">👑 전설의 스피드왕</span>
+      </div>
+
+      <ul class="rules">
+        <li><span class="ic" aria-hidden="true">❤️</span><span><b>목숨 3개</b> · 틀리거나 시간 초과면 ❤️ 하나씩 사라져요</span></li>
+        <li><span class="ic" aria-hidden="true">⏱️</span><span><b>5.0초</b>로 시작! 콤보가 오르면 <b>최소 2.5초</b>까지 빨라져요</span></li>
+        <li><span class="ic" aria-hidden="true">⚡</span><span><b>1.5초 안에 정답</b> → 번개 보너스 <b>+50점</b></span></li>
+        <li><span class="ic" aria-hidden="true">🔥</span><span><b>5연속 정답</b> → 피버 2배! (정답 100점)</span></li>
+      </ul>
+
+      <button id="btn-start" class="btn-start" type="button">▶ 게임 시작</button>
+      <p class="start-foot">성경·상식 100문항 · 매판 무작위 출제 · 도율파더</p>
+    </section>
+
+    <!-- ───────────── 게임 화면 ───────────── -->
+    <section id="screen-game" class="screen" hidden aria-label="게임 화면">
+      <header id="hud">
+        <div id="lives" aria-live="polite" aria-label="목숨 3개 남음"></div>
+        <div class="hud-box"><span class="hud-label">점수</span><b id="score">0</b></div>
+        <div id="combo-badge" class="hud-box" aria-label="콤보"><span class="fire" aria-hidden="true">🔥</span><b id="combo-num">0</b><span>콤보</span><span id="fever-x">×2</span></div>
+        <button id="btn-mute" class="icon-btn icon-btn-sm" type="button" aria-label="소리 켜기 또는 끄기">🔊</button>
+      </header>
+
+      <div id="timer-wrap" aria-label="남은 시간">
+        <div id="timer-track"><div id="timer-bar"></div></div>
+        <div id="timer-num" class="mono">5.0</div>
+      </div>
+
+      <div id="play-area">
+        <article id="q-card" aria-live="polite">
+          <div class="q-meta">
+            <span id="q-cat">성경 기초</span>
+            <span id="q-num">문제 1</span>
+          </div>
+          <div id="q-text">문제가 여기에 나와요</div>
+          <div id="q-explain" hidden>
+            <div id="explain-head" class="explain-head is-o">정답은 O</div>
+            <p id="explain-text"></p>
+          </div>
+        </article>
+
+        <button id="btn-o" class="ans-btn" type="button" aria-label="O 맞다">
+          <span class="glyph" aria-hidden="true">O</span>
+          <span class="txt">맞다</span>
+        </button>
+        <button id="btn-x" class="ans-btn" type="button" aria-label="X 틀리다">
+          <span class="glyph" aria-hidden="true">X</span>
+          <span class="txt">틀리다</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ───────────── 결과 화면 ───────────── -->
+    <section id="screen-over" class="screen" hidden aria-label="결과 화면">
+      <p class="over-kicker">GAME OVER</p>
+      <div id="rank-medal" aria-hidden="true">🌱</div>
+      <h2 id="rank-title">새싹</h2>
+      <p id="rank-note">새싹이 돋았어요! 다시 한번 도전해 볼까요?</p>
+
+      <div class="result-stats">
+        <div class="stat"><span class="k">점수</span><span class="v" id="r-score">0</span></div>
+        <div class="stat"><span class="k">최고 콤보</span><span class="v" id="r-combo">0</span></div>
+        <div class="stat"><span class="k">맞힌 문제</span><span class="v small" id="r-correct">0 / 0</span></div>
+      </div>
+
+      <p id="new-record" hidden>🎉 신기록 달성!</p>
+      <p id="rank-next"></p>
+      <p id="best-line"></p>
+
+      <div class="over-actions">
+        <div id="revive-wrap" class="revive-wrap">
+          <button id="btn-revive" class="btn-big" type="button">📺 광고 보고 목숨 +1 부활하기</button>
+          <p class="mini-note">게임당 1회 · 3초 광고를 본 뒤 목숨 1개로 이어서 도전!</p>
+        </div>
+        <button id="btn-copy" class="btn-big" type="button">📋 기록 복사해 자랑하기</button>
+        <div id="copy-fallback" class="copy-fallback" hidden>
+          <p id="copy-hint">아래 글을 길게 눌러 복사하세요</p>
+          <div id="copy-text" class="copy-text" tabindex="0" role="textbox" aria-readonly="true" aria-label="자랑하기 문구"></div>
+        </div>
+        <button id="btn-retry" class="btn-big" type="button">🔄 다시 도전</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast-layer" aria-live="polite"></div>
+
+  <!-- 하단 고정 광고 슬롯 320×50 -->
+  <footer id="ad-slot">
+    <div class="ad-box" role="note" aria-label="광고 슬롯 320 곱하기 50">
+      <span class="ad-tag">AD</span>
+      <span>320×50 · 실제 배포 시 애드센스/애드몹 연결 영역</span>
+    </div>
+  </footer>
+
+  <!-- 광고 보고 목숨 +1 부활 모달 -->
+  <div id="ad-modal" hidden role="dialog" aria-modal="true" aria-label="광고 보고 목숨 더하기">
+    <div class="ad-card">
+      <p class="ad-kicker">📺 광고 보고 목숨 +1</p>
+      <div class="ad-zone">
+        <span class="ad-zone-label">보상형 광고 영역</span>
+        <div id="ad-count" class="mono">3</div>
+        <span class="ad-zone-sub">곧 게임으로 돌아갑니다</span>
+      </div>
+      <div class="ad-progress"><div id="ad-progress-bar"></div></div>
+      <p class="ad-desc">시청을 마치면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!</p>
+      <p class="ad-fake">프로토타입 · 실제 배포 시 애드몹 보상형 광고가 이 자리에 재생됩니다</p>
+    </div>
+  </div>
+</div>
+
+<script id="qdata" type="application/json">[{"c":"성경 기초","q":"솔로몬의 어머니는 밧세바이다.","a":true,"e":"솔로몬은 다윗과 밧세바 사이에서 태어난 왕이에요."},{"c":"성경 기초","q":"바울의 원래 이름은 사울이다.","a":true,"e":"바울은 회심하기 전에 사울이라고 불렸어요."},{"c":"성경 기초","q":"노아의 방주에 탄 사람은 노아 가족 8명이다.","a":true,"e":"노아 내외와 세 아들 내외, 모두 여덟 명이 탔어요."},{"c":"성경 기초","q":"다윗은 골리앗을 물맷돌로 이겼다.","a":true,"e":"다윗은 물맷돌 하나로 거인 골리앗을 쓰러뜨렸어요."},{"c":"성경 기초","q":"예수님의 첫 기적은 물을 포도주로 바꾼 것이다.","a":true,"e":"가나 혼인 잔치에서 물로 포도주를 만드신 것이 첫 기적이에요."},{"c":"성경 기초","q":"모세의 형은 아론이다.","a":true,"e":"아론은 모세의 형으로, 모세를 도와 이스라엘을 이끌었어요."},{"c":"성경 기초","q":"예수님은 물 위를 걸으셨다.","a":true,"e":"예수님은 바다 위를 걸어 제자들이 탄 배로 오셨어요."},{"c":"성경 기초","q":"예수님이 십자가에 못 박히신 곳은 골고다 언덕이다.","a":true,"e":"'해골'이라는 뜻의 골고다에서 십자가에 달리셨어요."},{"c":"성경 기초","q":"예수님은 사흘 만에 다시 살아나셨다.","a":true,"e":"십자가에서 돌아가신 지 사흘 만에 부활하셨어요."},{"c":"성경 기초","q":"성경의 첫 번째 책은 창세기이다.","a":true,"e":"성경은 창세기로 시작해 요한계시록으로 끝나요."},{"c":"성경 기초","q":"요나는 큰 물고기 뱃속에 들어간 적이 있다.","a":true,"e":"요나는 큰 물고기 뱃속에서 사흘 밤낮을 지냈어요."},{"c":"성경 기초","q":"베드로는 원래 어부였다.","a":true,"e":"베드로는 동생 안드레와 함께 고기를 잡던 어부였어요."},{"c":"성경 기초","q":"세례 요한은 예수님께 세례를 베풀었다.","a":true,"e":"세례 요한은 요단강에서 예수님께 세례를 베풀었어요."},{"c":"성경 기초","q":"예수님의 어머니는 마리아이다.","a":true,"e":"마리아는 성령으로 예수님을 잉태해 낳으셨어요."},{"c":"성경 기초","q":"동방박사들은 별을 보고 예수님을 찾아왔다.","a":true,"e":"동방박사들은 별을 따라 예루살렘까지 찾아왔어요."},{"c":"성경 기초","q":"아담은 모든 짐승의 이름을 지어 주었다.","a":true,"e":"하나님이 짐승을 아담에게 이끌어 오시자 아담이 이름을 붙였어요."},{"c":"성경 기초","q":"여호수아는 여리고성을 무너뜨렸다.","a":true,"e":"여호수아의 인도로 이스라엘 백성이 여리고성을 차지했어요."},{"c":"성경 기초","q":"룻은 모압 여인이었다.","a":true,"e":"룻은 모압 출신으로 시어머니 나오미를 따라 베들레헴에 왔어요."},{"c":"성경 기초","q":"다니엘의 세 친구는 불타는 풀무불에서 살아 나왔다.","a":true,"e":"사드락, 메삭, 아벳느고가 뜨거운 풀무불에서 무사히 나왔어요."},{"c":"성경 기초","q":"예수님은 십자가 위에서 '다 이루었다'고 말씀하셨다.","a":true,"e":"요한복음 19장 30절에 나오는 말씀이에요."},{"c":"성경 기초","q":"야곱은 이름이 '이스라엘'로 바뀌었다.","a":true,"e":"얍복강에서 씨름한 뒤 이름이 이스라엘이 되었어요."},{"c":"성경 기초","q":"요셉은 이집트의 총리가 되었다.","a":true,"e":"요셉은 바로를 도와 이집트의 국정을 맡았어요."},{"c":"성경 기초","q":"아브라함은 아들 이삭을 모리아 산에서 바치려 했다.","a":true,"e":"하나님의 시험에 이삭을 바치려 했고, 하나님이 숫양을 준비하셨어요."},{"c":"성경 기초","q":"이스라엘 백성은 출애굽 후 광야에서 40년을 지냈다.","a":true,"e":"불신앙 때문에 사십 년 동안 광야를 떠돌았어요."},{"c":"성경 기초","q":"므두셀라는 성경에서 가장 오래 산 사람이다.","a":true,"e":"므두셀라는 969세까지 살았어요."},{"c":"성경 기초","q":"예수님이 태어나신 곳은 나사렛이다.","a":false,"e":"예수님은 유대 땅 베들레헴에서 태어나셨어요. 나사렛은 자라신 곳이에요."},{"c":"성경 기초","q":"십계명은 돌판 1개에 적혀 있었다.","a":false,"e":"십계명은 두 돌판에 나뉘어 적혀 있었어요."},{"c":"성경 기초","q":"성경의 마지막 책은 요한복음이다.","a":false,"e":"성경의 마지막 책은 요한계시록이에요."},{"c":"성경 기초","q":"다니엘은 사자굴에서 죽었다.","a":false,"e":"다니엘은 사자굴에서 무사히 살아 나왔어요."},{"c":"성경 기초","q":"예수님의 부활을 처음 목격한 사람은 베드로이다.","a":false,"e":"막달라 마리아가 가장 먼저 부활하신 예수님을 만났어요."},{"c":"성경 기초","q":"야곱은 형 에서보다 먼저 태어났다.","a":false,"e":"쌍둥이 중 먼저 태어난 쪽은 형 에서이고, 야곱은 동생이에요."},{"c":"성경 기초","q":"모세는 가나안 땅에 들어갔다.","a":false,"e":"모세는 느보산에서 세상을 떠났고, 여호수아가 가나안에 들어갔어요."},{"c":"성경 기초","q":"바울은 옥에 갇힌 적이 없다.","a":false,"e":"바울은 여러 번 투옥되었고, 옥중에서 편지도 썼어요."},{"c":"성경 기초","q":"예수님이 태어나신 날은 성경에 12월 25일로 적혀 있다.","a":false,"e":"성경은 예수님이 태어나신 날짜를 알려 주지 않아요."},{"c":"성경 기초","q":"오병이어 기적은 떡 5개와 물고기 5마리로 이루어졌다.","a":false,"e":"떡 다섯 개와 물고기 두 마리였어요."},{"c":"성경 기초","q":"마태, 마가, 누가, 요한은 구약성경의 책이다.","a":false,"e":"이들은 신약성경에 있는 네 복음서예요."},{"c":"성경 기초","q":"아브라함의 아들은 야곱이다.","a":false,"e":"아브라함의 아들은 이삭이고, 야곱은 이삭의 아들이에요."},{"c":"성경 기초","q":"예수님은 광야에서 30일 동안 금식하셨다.","a":false,"e":"예수님은 광야에서 사십 일 동안 금식하셨어요."},{"c":"성경 기초","q":"예수님은 예루살렘에 말을 타고 들어가셨다.","a":false,"e":"예수님은 나귀 새끼를 타고 예루살렘에 들어가셨어요."},{"c":"성경 기초","q":"예수님의 아버지 요셉은 어부였다.","a":false,"e":"요셉은 목수였고, 베드로가 어부였어요."},{"c":"성경 기초","q":"성경에서 가장 긴 책은 요한계시록이다.","a":false,"e":"성경에서 가장 긴 책은 150편으로 된 시편이에요."},{"c":"성경 기초","q":"예수님은 부활하신 뒤 사흘 만에 승천하셨다.","a":false,"e":"예수님은 사십 일 동안 제자들을 만나신 뒤 승천하셨어요."},{"c":"성경 기초","q":"초대교회 최초의 순교자는 베드로이다.","a":false,"e":"집사 스데반이 최초의 순교자예요."},{"c":"성경 기초","q":"예수님은 세례 요한에게 세례를 베풀어 주셨다.","a":false,"e":"반대예요. 세례 요한이 예수님께 세례를 베풀었어요."},{"c":"성경 기초","q":"예수님은 가나 혼인 잔치에서 떡을 포도주로 바꾸셨다.","a":false,"e":"물을 포도주로 바꾸셨어요."},{"c":"성경 기초","q":"베드로는 원래 세리였다.","a":false,"e":"베드로는 어부였고, 세리였던 제자는 마태예요."},{"c":"성경 기초","q":"노아가 방주에서 처음 내보낸 새는 비둘기이다.","a":false,"e":"노아는 먼저 까마귀를 내보내고, 뒤에 비둘기를 내보냈어요."},{"c":"성경 기초","q":"예수님은 안식일에는 병자를 고치지 않으셨다.","a":false,"e":"예수님은 안식일에도 병자를 고치셨어요."},{"c":"성경 기초","q":"초대교회는 로마에서 시작되었다.","a":false,"e":"오순절 성령 강림으로 예루살렘에서 시작되었어요."},{"c":"성경 기초","q":"예수님은 열두 제자를 전도 여행에 보내지 않으셨다.","a":false,"e":"예수님은 열두 제자를 보내 복음을 전하게 하셨어요."},{"c":"반전 함정","q":"열두 제자 중에는 세리였던 마태가 있다.","a":true,"e":"세리 마태는 예수님의 부름을 받아 제자가 되었어요."},{"c":"반전 함정","q":"베드로의 원래 이름은 시몬이다.","a":true,"e":"예수님이 시몬에게 베드로(반석)라는 새 이름을 주셨어요."},{"c":"반전 함정","q":"베드로가 예수님을 세 번 부인한 뒤에 닭이 울었다.","a":true,"e":"예수님이 미리 말씀하신 대로 세 번 부인하고 닭이 울었어요."},{"c":"반전 함정","q":"예수님은 안식일이 사람을 위하여 있다고 하셨다.","a":true,"e":"'안식일은 사람을 위하여 있는 것이요' 마가복음 2장 27절이에요."},{"c":"반전 함정","q":"가룟 유다는 예수님이 세우신 열두 제자 중 하나이다.","a":true,"e":"가룟 유다도 열두 제자 가운데 한 명이었어요."},{"c":"반전 함정","q":"예수님이 십자가에 달리셨을 때 십자가 위 죄패에는 '유대인의 왕 나사렛 예수'라고 적혀 있었다.","a":true,"e":"빌라도가 붙인 죄패를 여러 언어로 적었어요."},{"c":"반전 함정","q":"예수님과 함께 십자가에 못 박힌 두 사람은 죄수였다.","a":true,"e":"좌우에 강도 두 명이 함께 달렸어요."},{"c":"반전 함정","q":"도마는 처음에는 예수님의 부활을 믿지 않았다.","a":true,"e":"도마는 못 자국을 만져 보고서야 '나의 주님'이라고 했어요."},{"c":"반전 함정","q":"베데스다 못가의 병자는 38년 동안 병을 앓았다.","a":true,"e":"서른여덟 해를 병석에 있던 사람을 고치셨어요."},{"c":"반전 함정","q":"예수님이 십자가에서 숨을 거두실 때 성전 휘장이 둘로 찢어졌다.","a":true,"e":"성전 휘장이 위에서 아래까지 둘로 찢어졌어요."},{"c":"반전 함정","q":"바울은 로마 시민권자였다.","a":true,"e":"바울은 로마 시민권 덕에 재판을 받을 수 있었어요."},{"c":"반전 함정","q":"예수님이 부활하신 날은 주일(일요일) 아침이다.","a":true,"e":"안식일 다음 날 새벽에 예수님이 살아나셨어요."},{"c":"반전 함정","q":"베드로는 예수님이 발을 씻기실 때 \"내 발은 절대로 씻지 못하시리이다\"라고 했다.","a":true,"e":"그러나 곧 \"주여 내 발뿐 아니라 손과 머리도\"라고 했어요."},{"c":"반전 함정","q":"예수님은 십자가에서 \"아버지 저들을 사하여 주옵소서\"라고 기도하셨다.","a":true,"e":"원수까지 용서해 달라고 기도하신 말씀이에요."},{"c":"반전 함정","q":"십계명은 하나님께서 친히 두 돌판에 써서 모세에게 주셨다.","a":true,"e":"하나님이 손가락으로 새긴 두 돌판을 모세가 받았어요."},{"c":"반전 함정","q":"예수님의 열두 제자 중에는 바울도 있다.","a":false,"e":"바울은 열두 제자가 아니라, 부활하신 예수님을 만난 뒤 사도가 되었어요."},{"c":"반전 함정","q":"베들레헴은 갈릴리 지방에 있다.","a":false,"e":"베들레헴은 유대 지방, 나사렛은 갈릴리 지방에 있어요."},{"c":"반전 함정","q":"동방박사는 세 명이고 이름도 성경에 나온다.","a":false,"e":"성경은 동방박사가 몇 명인지, 이름이 무엇인지 말하지 않아요."},{"c":"반전 함정","q":"다윗은 이스라엘의 첫 번째 왕이다.","a":false,"e":"첫 왕은 사울이고, 다윗은 두 번째 왕이에요."},{"c":"반전 함정","q":"사울 왕은 다윗의 아들이다.","a":false,"e":"사울은 이스라엘의 첫 왕이고, 다윗의 아들은 솔로몬이에요."},{"c":"반전 함정","q":"십계명의 첫째 계명은 \"네 부모를 공경하라\"이다.","a":false,"e":"첫째는 \"다른 신을 두지 말라\"이고, 부모 공경은 다섯째 계명이에요."},{"c":"반전 함정","q":"다윗은 사울을 죽이고 왕이 되었다.","a":false,"e":"다윗은 사울을 해치지 않았고, 사울이 전사한 뒤 왕이 되었어요."},{"c":"반전 함정","q":"노아의 방주에는 모든 짐승이 똑같이 암수 한 쌍씩만 들어갔다.","a":false,"e":"정결한 짐승은 일곱 쌍, 부정한 짐승은 한 쌍씩 들어갔어요."},{"c":"반전 함정","q":"착한 사마리아인 비유에서 다친 사람을 도운 사람은 제사장이다.","a":false,"e":"제사장과 레위인은 지나쳤고, 사마리아 사람이 도왔어요."},{"c":"반전 함정","q":"탕자의 비유에서 아버지는 돌아온 아들을 내쫓았다.","a":false,"e":"아버지는 달려가 아들을 안고 잔치를 베풀었어요."},{"c":"반전 함정","q":"예수님이 태어나실 때 이름을 '임마누엘'로 지으라고 하셨다.","a":false,"e":"이름은 '예수'예요. 임마누엘은 '하나님이 우리와 함께 계시다'라는 뜻이에요."},{"c":"반전 함정","q":"예수님이 체포되실 때 제자들이 모두 끝까지 곁을 지켰다.","a":false,"e":"제자들은 모두 예수님을 버리고 도망쳤어요."},{"c":"반전 함정","q":"엠마오로 가던 두 제자는 길에서 부활하신 예수님을 바로 알아보았다.","a":false,"e":"처음에는 알아보지 못하고, 떡을 떼실 때에야 알아봤어요."},{"c":"반전 함정","q":"예수님은 모세의 율법을 폐하러 오셨다고 하셨다.","a":false,"e":"예수님은 율법을 폐하러 온 것이 아니라 완성하러 오셨다고 하셨어요."},{"c":"반전 함정","q":"세례 요한은 예수님의 부활을 직접 목격하고 전했다.","a":false,"e":"세례 요한은 예수님의 공생애 중에 헤롯에게 목 베임을 당했어요."},{"c":"기독교 상식","q":"'그리스도'는 '기름 부음 받은 자'라는 뜻이다.","a":true,"e":"히브리어 '메시아'와 같은 뜻이에요."},{"c":"기독교 상식","q":"성령의 열매는 모두 아홉 가지이다.","a":true,"e":"갈라디아서 5장 22절에 아홉 가지 열매가 나와요."},{"c":"기독교 상식","q":"'아멘'은 '진실로 그렇습니다'라는 뜻이다.","a":true,"e":"히브리어 '아멘'은 '진실로 그렇습니다'라는 뜻이에요."},{"c":"기독교 상식","q":"'할렐루야'는 '여호와를 찬양하라'라는 뜻이다.","a":true,"e":"히브리어로 '여호와를 찬양하라'는 뜻이에요."},{"c":"기독교 상식","q":"'임마누엘'은 '하나님이 우리와 함께 계시다'라는 뜻이다.","a":true,"e":"마태복음 1장에 나오는 이름이에요."},{"c":"기독교 상식","q":"사도행전의 저자는 누가이다.","a":true,"e":"누가가 누가복음에 이어 사도행전을 기록했어요."},{"c":"기독교 상식","q":"구약성경은 히브리어로, 신약성경은 헬라어로 주로 기록되었다.","a":true,"e":"구약은 히브리어, 신약은 헬라어(그리스어)로 쓰였어요."},{"c":"기독교 상식","q":"'사랑은 오래 참고 사랑은 온유하며'는 고린도전서 13장의 말씀이다.","a":true,"e":"고린도전서 13장은 '사랑장'으로 불려요."},{"c":"기독교 상식","q":"신약성경에서 가장 많은 편지를 쓴 사도는 바울이다.","a":true,"e":"바울은 여러 교회에 편지를 보내 신약의 많은 부분을 남겼어요."},{"c":"기독교 상식","q":"사순절은 부활절 전 주님의 고난을 묵상하는 기간이다.","a":true,"e":"재의 수요일부터 부활절 전날까지 사십 일 동안 묵상해요."},{"c":"기독교 상식","q":"성령의 열매는 모두 12가지이다.","a":false,"e":"갈라디아서 5장에는 사랑, 희락, 화평 등 아홉 가지 열매가 나와요."},{"c":"기독교 상식","q":"예수님이 십자가에 달리신 때는 유월절이 아니었다.","a":false,"e":"예수님은 유월절에 십자가에 달리셨어요."},{"c":"기독교 상식","q":"부활절은 예수님이 태어나신 날을 기념하는 날이다.","a":false,"e":"부활절은 예수님의 부활을, 성탄절은 탄생을 기념해요."},{"c":"기독교 상식","q":"'아멘'은 '미안합니다'라는 뜻이다.","a":false,"e":"'아멘'은 '진실로 그렇습니다'라는 뜻이에요."},{"c":"기독교 상식","q":"사도행전은 바울이 쓴 복음서이다.","a":false,"e":"사도행전은 누가가 쓴 책으로, 복음서가 아니라 초대교회의 역사예요."},{"c":"기독교 상식","q":"신약성경의 첫 번째 책은 사도행전이다.","a":false,"e":"신약성경의 첫 번째 책은 마태복음이에요."},{"c":"기독교 상식","q":"구약성경의 마지막 책은 마태복음이다.","a":false,"e":"구약성경의 마지막 책은 말라기예요."},{"c":"기독교 상식","q":"주기도문은 사도 바울이 지은 기도이다.","a":false,"e":"주기도문은 예수님이 제자들에게 가르쳐 주신 기도예요."},{"c":"기독교 상식","q":"'할렐루야'는 '감사합니다'라는 뜻이다.","a":false,"e":"'할렐루야'는 '여호와를 찬양하라'는 뜻이에요."},{"c":"기독교 상식","q":"십계명은 모두 12개이다.","a":false,"e":"십계명은 열 가지 계명이에요."}]</script>
+<script>
+(function(){
+'use strict';
+
+/* ───────────── 문제 데이터 ───────────── */
+var QUESTIONS = [];
+try { QUESTIONS = JSON.parse(document.getElementById('qdata').textContent); } catch(e) { QUESTIONS = []; }
+
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return Number(n).toLocaleString('en-US'); }
+
+var LS_SCORE = 'ox_best_score';
+var LS_COMBO = 'ox_best_combo';
+
+var RANKS = [
+  { min: 0,    name: '새싹',             emoji: '🌱', note: '새싹이 돋았어요! 다시 한번 도전해 볼까요?' },
+  { min: 500,  name: '말씀 탐험가',       emoji: '📖', note: '말씀 속으로 한 걸음 들어갔어요!' },
+  { min: 1500, name: '성경 박사',         emoji: '🎓', note: '박사님, 말씀이 술술 통달했어요!' },
+  { min: 3000, name: '전설의 스피드왕',   emoji: '👑', note: '당신은 살아 있는 성경 백과사전!' }
+];
+
+/* ───────────── 사운드 (AudioContext 없으면 조용히 넘어감) ───────────── */
+var sound = (function(){
+  var ctx = null, muted = false, dead = false;
+  function getCtx(){
+    if (dead) return null;
+    try {
+      if (!ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC){ dead = true; return null; }
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended' && ctx.resume){ try { ctx.resume(); } catch(e){} }
+      return ctx;
+    } catch(e){ dead = true; ctx = null; return null; }
+  }
+  function tone(freq, at, dur, type, vol, endFreq){
+    if (muted) return;
+    var c = getCtx();
+    if (!c) return;
+    try {
+      var t0 = c.currentTime + at;
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.09, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.05);
+    } catch(e){}
+  }
+  return {
+    unlock: function(){ getCtx(); },
+    toggle: function(){ muted = !muted; return muted; },
+    isMuted: function(){ return muted; },
+    start: function(){ tone(587, 0, .09, 'triangle', .08); tone(880, .08, .14, 'triangle', .08); },
+    correct: function(){ tone(784, 0, .08, 'triangle', .085); tone(1046, .06, .13, 'triangle', .085); },
+    lightning: function(){ tone(1318, 0, .07, 'sine', .085); tone(1568, .05, .07, 'sine', .085); tone(2093, .1, .12, 'sine', .06); },
+    fever: function(){ [523, 659, 784, 1046, 1318].forEach(function(f, i){ tone(f, i * .055, .14, 'square', .045); }); },
+    wrong: function(){ tone(260, 0, .16, 'sawtooth', .07, 180); tone(180, .14, .22, 'sawtooth', .07, 120); },
+    timeout: function(){ tone(330, 0, .14, 'square', .055); tone(220, .14, .22, 'square', .055); },
+    tick: function(){ tone(920, 0, .045, 'square', .035); },
+    revive: function(){ [523, 659, 784, 1046].forEach(function(f, i){ tone(f, i * .07, .16, 'triangle', .085); }); },
+    gameOver: function(){ [392, 330, 262, 196].forEach(function(f, i){ tone(f, i * .14, .26, 'triangle', .085); }); },
+    copy: function(){ tone(880, 0, .06, 'triangle', .065); tone(1175, .06, .1, 'triangle', .065); }
+  };
+})();
+
+/* ───────────── 상태 ───────────── */
+var S = {
+  screen: 'start',
+  phase: 'idle',        /* idle | answering | feedback | modal | over */
+  lives: 3,
+  score: 0,
+  combo: 0,
+  maxCombo: 0,
+  correct: 0,
+  answered: 0,
+  reviveUsed: false,
+  deck: [],
+  deckIdx: 0,
+  current: null,
+  limit: 5.0,
+  startedAt: 0,
+  raf: 0,
+  feedbackTimer: 0,
+  adRaf: 0,
+  lastTickSec: null
+};
+
+var best = { score: 0, combo: 0 };
+var hiddenAt = 0;
+
+/* ───────────── 최고 기록 (읽기는 언제나, 쓰기는 갱신될 때만) ───────────── */
+function readBest(){
+  try {
+    var s = parseInt(window.localStorage.getItem(LS_SCORE), 10);
+    var c = parseInt(window.localStorage.getItem(LS_COMBO), 10);
+    best.score = (isFinite(s) && s > 0) ? s : 0;
+    best.combo = (isFinite(c) && c > 0) ? c : 0;
+  } catch(e) { best.score = 0; best.combo = 0; }
+}
+
+function saveBestIfNeeded(){
+  var rec = { score: false, combo: false };
+  try {
+    if (S.score > best.score){
+      window.localStorage.setItem(LS_SCORE, String(S.score));
+      best.score = S.score;
+      rec.score = true;
+    }
+    if (S.maxCombo > best.combo){
+      window.localStorage.setItem(LS_COMBO, String(S.maxCombo));
+      best.combo = S.maxCombo;
+      rec.combo = true;
+    }
+  } catch(e){}
+  return rec;
+}
+
+/* ───────────── 화면 전환 ───────────── */
+function showScreen(name){
+  S.screen = name;
+  $('screen-start').hidden = (name !== 'start');
+  $('screen-game').hidden = (name !== 'game');
+  $('screen-over').hidden = (name !== 'over');
+  try { document.body.setAttribute('data-screen', name); } catch(e){}
+}
+
+function renderBest(){
+  var el = $('best-values');
+  if (best.score > 0 || best.combo > 0){
+    el.classList.remove('empty');
+    el.innerHTML = '<b class="mono">' + fmt(best.score) + '</b>점 · <b class="mono">' + best.combo + '</b>콤보';
+  } else {
+    el.classList.add('empty');
+    el.textContent = '아직 기록이 없어요. 첫 도전을 기다려요!';
+  }
+}
+
+/* ───────────── HUD ───────────── */
+function renderHud(){
+  var h = '';
+  for (var i = 0; i < 3; i++){
+    var on = i < S.lives;
+    h += '<span class="heart ' + (on ? 'on' : 'off') + '" aria-hidden="true">' + (on ? '❤️' : '🤍') + '</span>';
+  }
+  $('lives').innerHTML = h;
+  $('lives').setAttribute('aria-label', '목숨 ' + Math.max(0, Math.min(3, S.lives)) + '개 남음');
+  $('score').textContent = fmt(S.score);
+  $('combo-num').textContent = S.combo;
+  var cb = $('combo-badge');
+  cb.classList.toggle('on', S.combo > 0);
+  cb.classList.toggle('fever', S.combo >= 5);
+  $('q-card').classList.toggle('fever', S.combo >= 5);
+}
+
+function popScore(){
+  var el = $('score');
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+}
+
+/* ───────────── 타이머 ───────────── */
+function renderTimer(remain){
+  var pct = S.limit > 0 ? Math.max(0, Math.min(1, remain / S.limit)) : 0;
+  $('timer-bar').style.width = (pct * 100).toFixed(1) + '%';
+  $('timer-num').textContent = Math.max(0, remain).toFixed(1);
+  var wrap = $('timer-wrap');
+  wrap.classList.toggle('warn', remain <= 2.2);
+  wrap.classList.toggle('danger', remain <= 1.2);
+  var sec = Math.ceil(remain);
+  if (remain <= 1.25 && remain > 0.02 && S.phase === 'answering' && sec !== S.lastTickSec){
+    S.lastTickSec = sec;
+    sound.tick();
+  }
+}
+
+function tick(now){
+  if (S.phase !== 'answering') return;
+  var elapsed = Math.max(0, now - S.startedAt) / 1000;
+  var remain = S.limit - elapsed;
+  if (remain <= 0){
+    renderTimer(0);
+    handleTimeout();
+    return;
+  }
+  renderTimer(remain);
+  S.raf = window.requestAnimationFrame(tick);
+}
+
+/* ───────────── 토스트 (가장 최근 것 하나만 즉시 보여 준다) ───────────── */
+var toastTimer1 = 0, toastTimer2 = 0;
+function showToast(text, kind){
+  var layer = $('toast-layer');
+  window.clearTimeout(toastTimer1);
+  window.clearTimeout(toastTimer2);
+  layer.innerHTML = '';
+  var el = document.createElement('div');
+  el.className = 'toast ' + (kind || '');
+  el.textContent = text;
+  layer.appendChild(el);
+  void el.offsetWidth;
+  el.classList.add('show');
+  toastTimer1 = window.setTimeout(function(){
+    el.classList.remove('show');
+    toastTimer2 = window.setTimeout(function(){
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 220);
+  }, 1050);
+}
+
+function showPlus(text){
+  var area = $('play-area');
+  var el = document.createElement('div');
+  el.className = 'plus-float';
+  el.textContent = text;
+  area.appendChild(el);
+  window.setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+}
+
+/* ───────────── 문제 덱 ───────────── */
+function prepareDeck(){
+  S.deck = [];
+  for (var i = 0; i < QUESTIONS.length; i++) S.deck.push(i);
+  for (var j = S.deck.length - 1; j > 0; j--){
+    var k = Math.floor(Math.random() * (j + 1));
+    var tmp = S.deck[j]; S.deck[j] = S.deck[k]; S.deck[k] = tmp;
+  }
+  S.deckIdx = 0;
+}
+
+function nextQuestion(){
+  if (!QUESTIONS.length) return;
+  if (S.deckIdx >= S.deck.length) prepareDeck();
+  var q = QUESTIONS[S.deck[S.deckIdx++]];
+  S.current = q;
+
+  $('q-cat').textContent = q.c;
+  $('q-num').textContent = '문제 ' + (S.answered + 1);
+  $('q-text').textContent = q.q;
+
+  var card = $('q-card');
+  card.classList.remove('enter');
+  void card.offsetWidth;
+  card.classList.add('enter');
+
+  var ids = ['btn-o', 'btn-x'];
+  for (var i = 0; i < ids.length; i++){
+    $(ids[i]).classList.remove('hit-correct', 'hit-wrong', 'reveal-correct');
+  }
+  $('q-explain').hidden = true;
+  $('play-area').classList.remove('locked');
+
+  window.clearTimeout(S.feedbackTimer);
+  window.cancelAnimationFrame(S.raf);
+
+  S.limit = Math.max(2.5, 5.0 - S.combo * 0.2);
+  S.phase = 'answering';
+  S.lastTickSec = null;
+  renderTimer(S.limit);
+  S.startedAt = performance.now();
+  S.raf = window.requestAnimationFrame(tick);
+}
+
+/* ───────────── 정답/오답 처리 ───────────── */
+function markWrong(pick){
+  $(pick ? 'btn-o' : 'btn-x').classList.add('hit-wrong');
+  $(S.current.a ? 'btn-o' : 'btn-x').classList.add('reveal-correct');
+}
+
+function showExplanation(kind){
+  var q = S.current;
+  var ans = q.a ? 'O (맞다)' : 'X (틀리다)';
+  var head = $('explain-head');
+  head.textContent = (kind === 'timeout' ? '⏰ 시간 초과!' : '❌ 아쉬워요!') + ' 정답은 ' + ans;
+  head.className = 'explain-head ' + (q.a ? 'is-o' : 'is-x');
+  $('explain-text').textContent = q.e;
+  var ex = $('q-explain');
+  ex.hidden = false;
+  ex.classList.remove('enter');
+  void ex.offsetWidth;
+  ex.classList.add('enter');
+}
+
+function onAnswer(pick){
+  if (S.phase !== 'answering') return;
+  S.phase = 'feedback';
+  window.cancelAnimationFrame(S.raf);
+
+  S.answered++;
+  var elapsed = Math.max(0, performance.now() - S.startedAt) / 1000;
+  var remain = Math.max(0, S.limit - elapsed);
+  renderTimer(remain);
+  $('play-area').classList.add('locked');
+
+  var q = S.current;
+  var ok = (pick === q.a);
+
+  if (ok){
+    var lightning = elapsed <= 1.5;
+    S.combo++;
+    S.correct++;
+    if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+
+    var fever = S.combo >= 5;
+    var pts = 100 + (lightning ? 50 : 0);
+    if (fever) pts *= 2;
+    S.score += pts;
+
+    renderHud();
+    popScore();
+    showPlus('+' + pts);
+    $(pick ? 'btn-o' : 'btn-x').classList.add('hit-correct');
+
+    sound.correct();
+    var feverStart = (S.combo >= 5 && S.combo % 5 === 0);
+    var msgs = [];
+    if (lightning){ sound.lightning(); msgs.push('⚡ 번개 보너스! +50'); }
+    if (feverStart){ sound.fever(); msgs.push('🔥 피버 2배!'); }
+    if (msgs.length) showToast(msgs.join('  '), feverStart ? 'fever' : 'lightning');
+
+    S.feedbackTimer = window.setTimeout(function(){
+      if (S.phase === 'feedback') nextQuestion();
+    }, lightning ? 620 : 480);
+  } else {
+    S.combo = 0;
+    S.lives -= 1;
+    renderHud();
+    markWrong(pick);
+    sound.wrong();
+    showExplanation('wrong');
+    S.feedbackTimer = window.setTimeout(function(){
+      if (S.phase !== 'feedback') return;
+      if (S.lives <= 0) gameOver();
+      else nextQuestion();
+    }, 1900);
+  }
+}
+
+function handleTimeout(){
+  if (S.phase !== 'answering') return;
+  S.phase = 'feedback';
+  window.cancelAnimationFrame(S.raf);
+
+  S.answered++;
+  S.combo = 0;
+  S.lives -= 1;
+  renderHud();
+  $(S.current.a ? 'btn-o' : 'btn-x').classList.add('reveal-correct');
+  sound.timeout();
+  showExplanation('timeout');
+
+  S.feedbackTimer = window.setTimeout(function(){
+    if (S.phase !== 'feedback') return;
+    if (S.lives <= 0) gameOver();
+    else nextQuestion();
+  }, 2000);
+}
+
+/* ───────────── 등급 ───────────── */
+function rankFor(score){
+  var r = RANKS[0];
+  for (var i = 0; i < RANKS.length; i++){ if (score >= RANKS[i].min) r = RANKS[i]; }
+  return r;
+}
+function nextRankFor(score){
+  for (var i = 0; i < RANKS.length; i++){ if (RANKS[i].min > score) return RANKS[i]; }
+  return null;
+}
+
+/* ───────────── 게임 오버 ───────────── */
+function gameOver(){
+  S.phase = 'over';
+  window.clearTimeout(S.feedbackTimer);
+  window.cancelAnimationFrame(S.raf);
+
+  var rec = saveBestIfNeeded();
+
+  var rank = rankFor(S.score);
+  $('rank-medal').textContent = rank.emoji;
+  $('rank-title').textContent = rank.name;
+  $('rank-note').textContent = rank.note;
+  $('r-score').textContent = fmt(S.score);
+  $('r-combo').textContent = S.maxCombo;
+  $('r-correct').textContent = S.correct + ' / ' + S.answered;
+  $('new-record').hidden = !(rec.score || rec.combo);
+
+  var nxt = nextRankFor(S.score);
+  if (nxt){
+    $('rank-next').textContent = '다음 등급 \'' + nxt.name + '\'까지 ' + fmt(nxt.min - S.score) + '점!';
+  } else {
+    $('rank-next').textContent = '가장 높은 등급을 달성했어요! 🎉';
+  }
+  $('best-line').textContent = '내 최고 기록 ' + fmt(best.score) + '점 · ' + best.combo + '콤보';
+
+  $('revive-wrap').hidden = S.reviveUsed;
+  $('btn-copy').textContent = '📋 기록 복사해 자랑하기';
+  $('copy-fallback').hidden = true;
+
+  showScreen('over');
+  sound.gameOver();
+}
+
+/* ───────────── 시작 / 다시 도전 ───────────── */
+function startGame(){
+  window.cancelAnimationFrame(S.raf);
+  window.clearTimeout(S.feedbackTimer);
+  window.clearTimeout(toastTimer1);
+  window.clearTimeout(toastTimer2);
+  $('toast-layer').innerHTML = '';
+
+  S.lives = 3;
+  S.score = 0;
+  S.combo = 0;
+  S.maxCombo = 0;
+  S.correct = 0;
+  S.answered = 0;
+  S.reviveUsed = false;
+  S.phase = 'idle';
+
+  $('ad-modal').hidden = true;
+  document.body.classList.remove('modal-open');
+
+  prepareDeck();
+  renderHud();
+  showScreen('game');
+  nextQuestion();
+}
+
+/* ───────────── 광고 보고 부활하기 (게임당 1회, 3초 카운트다운) ───────────── */
+function openAdModal(){
+  if (S.reviveUsed || S.screen !== 'over') return;
+  S.phase = 'modal';
+  document.body.classList.add('modal-open');
+
+  $('ad-modal').hidden = false;
+  $('ad-count').textContent = '3';
+  $('ad-progress-bar').style.width = '0%';
+  $('ad-count').classList.remove('tick');
+  void $('ad-count').offsetWidth;
+  $('ad-count').classList.add('tick');
+
+  var DURATION = 3000;
+  var t0 = performance.now();
+  var lastCount = 3;
+  window.cancelAnimationFrame(S.adRaf);
+
+  function step(now){
+    var elapsed = Math.max(0, now - t0);
+    var p = Math.min(1, elapsed / DURATION);
+    $('ad-progress-bar').style.width = (p * 100).toFixed(1) + '%';
+    var left = Math.max(0, Math.ceil((DURATION - elapsed) / 1000));
+    if (left !== lastCount){
+      lastCount = left;
+      $('ad-count').textContent = String(left || 1);
+      $('ad-count').classList.remove('tick');
+      void $('ad-count').offsetWidth;
+      $('ad-count').classList.add('tick');
+      sound.tick();
+    }
+    if (p < 1){
+      S.adRaf = window.requestAnimationFrame(step);
+    } else {
+      finishRevive();
+    }
+  }
+  S.adRaf = window.requestAnimationFrame(step);
+}
+
+function finishRevive(){
+  $('ad-modal').hidden = true;
+  document.body.classList.remove('modal-open');
+  S.reviveUsed = true;
+  S.lives = 1;
+  /* 점수·콤보는 그대로 이어간다 */
+  renderHud();
+  showScreen('game');
+  sound.revive();
+  showToast('❤️ 목숨 +1 부활! 이어서 도전!', 'revive');
+  nextQuestion();
+}
+
+/* ───────────── 기록 복사해 자랑하기 ───────────── */
+function getShareText(){
+  return '⚡ 1초 컷 성경 OX ' + S.maxCombo + '콤보 달성! (' + fmt(S.score) + '점)';
+}
+
+var copyBusy = false;
+function copyRecord(){
+  if (copyBusy) return;
+  var text = getShareText();
+  var canAsync = false;
+  try {
+    canAsync = !!(navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext);
+  } catch(e){ canAsync = false; }
+
+  if (canAsync){
+    copyBusy = true;
+    try {
+      navigator.clipboard.writeText(text).then(function(){
+        copyBusy = false;
+        onCopyDone(true, text);
+      }, function(){
+        /* 클립보드 API가 거부되면(피클 미니앱 화면 등) 글자를 직접 길게 눌러 복사할 수 있게 펴 보여 준다 */
+        copyBusy = false;
+        onCopyDone(false, text);
+      });
+      return;
+    } catch(e){ copyBusy = false; }
+  }
+  onCopyDone(false, text);
+}
+
+/* 예전 브라우저용 보조 시도 (실패해도 아래에 글자를 그대로 펴 보여 준다) */
+function execCopy(text){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand('copy');
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+    return !!ok;
+  } catch(e){ return false; }
+}
+
+function selectNodeText(el){
+  try {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch(e){}
+}
+
+function onCopyDone(ok, text){
+  var btn = $('btn-copy');
+  var fb = $('copy-fallback');
+  if (ok){
+    btn.textContent = '✅ 복사 완료!';
+    fb.hidden = true;
+    showToast('📋 기록을 복사했어요! 친구에게 자랑해 보세요!', 'copied');
+    sound.copy();
+    window.setTimeout(function(){
+      if (S.screen === 'over') btn.textContent = '📋 기록 복사해 자랑하기';
+    }, 1800);
+    return;
+  }
+
+  /* 클립보드 객체가 없는 화면: 자랑 문구를 선택 가능한 글자로 펴 보여 주고, 길게 눌러 복사하게 한다 */
+  var execOk = execCopy(text);
+  $('copy-text').textContent = text;
+  $('copy-hint').textContent = execOk
+    ? '복사했어요! 안 되면 아래 글을 길게 눌러 복사하세요'
+    : '아래 글을 길게 눌러 복사하세요';
+  fb.hidden = false;
+  selectNodeText($('copy-text'));
+  btn.textContent = '📋 자랑 문구를 펼쳤어요 (길게 눌러 복사)';
+  sound.copy();
+  window.setTimeout(function(){
+    if (S.screen === 'over') btn.textContent = '📋 기록 복사해 자랑하기';
+  }, 2600);
+}
+
+/* ───────────── 소리 버튼 ───────────── */
+function updateMuteButtons(){
+  var muted = sound.isMuted();
+  var txt = muted ? '🔇' : '🔊';
+  var label = muted ? '소리 켜기' : '소리 끄기';
+  $('btn-mute').textContent = txt;
+  $('btn-mute-start').textContent = txt;
+  $('btn-mute').setAttribute('aria-label', label);
+  $('btn-mute-start').setAttribute('aria-label', label);
+}
+function toggleMute(){
+  sound.toggle();
+  if (!sound.isMuted()) sound.copy();
+  updateMuteButtons();
+}
+
+/* ───────────── 이벤트 연결 ───────────── */
+$('btn-start').addEventListener('click', function(){
+  sound.unlock();
+  sound.start();
+  startGame();
+});
+$('btn-retry').addEventListener('click', function(){
+  sound.unlock();
+  sound.start();
+  startGame();
+});
+$('btn-revive').addEventListener('click', openAdModal);
+$('btn-copy').addEventListener('click', copyRecord);
+$('btn-o').addEventListener('click', function(){ onAnswer(true); });
+$('btn-x').addEventListener('click', function(){ onAnswer(false); });
+$('btn-mute').addEventListener('click', toggleMute);
+$('btn-mute-start').addEventListener('click', toggleMute);
+
+/* 데스크톱 키보드: O / X 로 답하기, Enter·Space 로 시작 */
+document.addEventListener('keydown', function(e){
+  if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  var k = (e.key || '').toLowerCase();
+  if (S.screen === 'start' && (k === 'enter' || k === ' ')){
+    e.preventDefault();
+    sound.unlock();
+    sound.start();
+    startGame();
+    return;
+  }
+  if (S.screen === 'game' && S.phase === 'answering'){
+    if (k === 'o' || e.key === 'ArrowLeft'){ e.preventDefault(); onAnswer(true); }
+    else if (k === 'x' || e.key === 'ArrowRight'){ e.preventDefault(); onAnswer(false); }
+  }
+});
+
+/* 탭이 가려진 동안은 타이머를 멈춰 둔다 */
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){
+    hiddenAt = performance.now();
+  } else if (hiddenAt){
+    S.startedAt += (performance.now() - hiddenAt);
+    hiddenAt = 0;
+  }
+});
+
+/* ───────────── 시작 ───────────── */
+readBest();
+renderBest();
+renderHud();
+updateMuteButtons();
+showScreen('start');
+
+})();
+</script>
+</body>
+</html>
