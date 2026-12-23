@@ -16,7 +16,7 @@
    - 바탕(ground): 깊은 에메랄드(#073a2d → #052a21 → #031a14)에 위에서 내려오는 골드 스포트라이트 두 줄기와 무대 바닥의 금빛 반사.
    - 문제 패널: 짙은 에메랄드 유리 + 2px 금테(#f6c453) + 안쪽 얇은 금선, 크림빛(#fff8e7) 큰 글씨로 고대비.
    - O/X: 골드(#ffd045) 카드에 짙은 에메랄드 'O', 루비(#e5484d) 카드에 크림 'X' — 누르면 3D로 꾹 눌리는 무대 조명 버튼.
-   - 배치: 위 HUD(목숨·점수·콤보) → 타임 게이지 → 무대 중앙 문제 패널 → 엄지 닿는 O/X 버튼 → 맨 아래 고정 광고 띠(320×50).
+   - 배치: 위 HUD(목숨·점수·콤보) → 타임 게이지 → 무대 중앙 문제 패널 → 엄지 닿는 O/X 버튼 → 맨 아래 고정 도율파더 추천 배너.
      넓은 화면에서는 O | 문제 패널 | X 가 좌우로 펼쳐진 퀴즈쇼 무대가 된다.
 */
 
@@ -27,7 +27,7 @@
 :root{
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --ad-h: 66px;
+  --promo-h: 80px;
   --emerald-950:#031510;
   --emerald-900:#052a21;
   --emerald-800:#073b2e;
@@ -73,7 +73,7 @@ body::before{
   position:relative; z-index:1;
   min-height:100vh; min-height:100dvh;
   display:flex; flex-direction:column;
-  padding-bottom: calc(var(--ad-h) + var(--safe-b));
+  padding-bottom: calc(var(--promo-h) + var(--safe-b));
 }
 
 #stage{
@@ -580,7 +580,7 @@ html[lang="en"] #explain-text{ font-size: clamp(14px, 3.8vw, 17px); }
 .toast.fever{ background: linear-gradient(180deg, #7a2407, #421103); border-color:#ff9d2e; color:#ffe6a8; box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 40px rgba(255,140,30,.7); }
 .toast.revive{ border-color:#7be3a8; color:#dbffea; }
 .toast.copied{ border-color:#7be3a8; color:#dbffea; }
-body[data-screen="over"] #toast-layer{ top:auto; bottom: calc(var(--ad-h) + var(--safe-b) + 14px); }
+body[data-screen="over"] #toast-layer{ top:auto; bottom: calc(var(--promo-h) + var(--safe-b) + 14px); }
 
 /* ───────────────────────── 결과 화면 ───────────────────────── */
 #screen-over{
@@ -727,43 +727,78 @@ body[data-screen="over"] #toast-layer{ top:auto; bottom: calc(var(--ad-h) + var(
 }
 .copy-text::selection{ background: var(--gold); color:#0a2e24; }
 
-/* ───────────────────────── 하단 고정 광고 슬롯 (320×50) ───────────────────────── */
-#ad-slot{
+/* ───────────────────────── 하단 고정 도율파더 추천 배너 ───────────────────────── */
+#promo-bar{
   position:fixed; left:0; right:0; bottom:0; z-index:50;
-  display:flex; justify-content:center;
-  padding: 7px 0 calc(7px + var(--safe-b));
-  background: linear-gradient(180deg, rgba(3,21,16,.72) 0%, rgba(3,21,16,.96) 42%);
+  display:flex; flex-direction:column; align-items:center; gap: 5px;
+  padding: 7px 10px calc(7px + var(--safe-b));
+  background: linear-gradient(180deg, rgba(3,21,16,.80) 0%, rgba(3,21,16,.97) 45%);
   border-top: 1px solid rgba(246,196,83,.30);
 }
-.ad-box{
-  width: 320px; max-width:100%; height: 50px;
-  flex: 0 0 auto;
-  display:block;
-  padding: 3px 8px;
-  border-radius: 8px;
-  border: 1.5px dashed rgba(246,196,83,.65);
-  background: rgba(255,248,231,.06);
-  color: var(--cream-dim);
-  font-size: clamp(10px, 2.9vw, 12px);
-  line-height: 1.3;
-  text-align:center;
-  overflow:hidden;
-  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
-  column-gap: 5px; row-gap: 0;
+.promo-top{
+  width:100%; max-width: 600px;
+  display:flex; align-items:center; justify-content:space-between; gap: 8px;
+  font-size: 11.5px; font-weight: 700; color: var(--cream-dim); line-height: 1.2;
 }
-.ad-box .ad-tag{ font-family:'JetBrains Mono', ui-monospace, monospace; font-weight:700; color: var(--gold-bright); letter-spacing:.03em; }
+.promo-top .promo-tag{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.01em; }
+.promo-more{
+  flex: 0 0 auto;
+  color: var(--gold-bright); font-weight:800; text-decoration:none;
+  white-space:nowrap; padding: 2px 0 2px 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.promo-more:active{ opacity:.75; }
+.promo-links{
+  width:100%; max-width: 600px;
+  display:flex; align-items:stretch; gap: 8px;
+}
+.promo-pill{
+  flex: 1 1 0; min-width: 0;
+  display:flex; align-items:center; gap: 7px;
+  padding: 5px 9px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(246,196,83,.45);
+  background: linear-gradient(180deg, rgba(11,77,60,.78), rgba(5,42,33,.86));
+  color: var(--cream); text-decoration:none;
+  transition: transform .08s ease, border-color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.promo-pill:active{ transform: scale(.97); }
+.promo-pill .p-ico{ font-size: 20px; line-height:1; flex: 0 0 auto; }
+.promo-pill .p-txt{ min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:1px; text-align:left; }
+.promo-pill b{
+  display:block; min-width:0;
+  font-family:'Jua', 'Pretendard', sans-serif; font-weight:400;
+  font-size: clamp(12.5px, 3.4vw, 14px); line-height:1.2;
+  color: var(--gold-pale);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.promo-pill .p-meta{
+  display:block; min-width:0;
+  font-size: clamp(10.5px, 2.9vw, 11.5px); font-weight:700; line-height:1.2;
+  color: var(--cream-dim);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+html[lang="en"] .promo-pill b{ font-size: clamp(11.5px, 3.1vw, 13px); }
+html[lang="en"] .promo-pill .p-meta{ font-size: clamp(10px, 2.7vw, 11px); }
+@media (max-width: 359px){
+  .promo-pill{ padding: 5px 7px; gap: 5px; }
+  .promo-pill .p-ico{ display:none; }
+}
 
-/* ───────────────────────── 광고 보고 부활 모달 ───────────────────────── */
-#ad-modal{
+/* ───────────────────────── 도율파더 추천 상품 · 목숨 +1 모달 ───────────────────────── */
+#revive-modal{
   position:fixed; inset:0; z-index:100;
   display:flex; align-items:center; justify-content:center;
-  padding: 20px;
+  padding: 18px;
   background: rgba(1,10,8,.88);
 }
 body.modal-open{ overflow:hidden; }
-.ad-card{
-  width:100%; max-width: 360px;
-  padding: 20px 18px 18px;
+.revive-card{
+  width:100%; max-width: 390px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 20px 16px 16px;
   border-radius: 26px;
   border: 2px solid var(--gold);
   background: linear-gradient(180deg, #0b4a3a 0%, #062d23 100%);
@@ -771,36 +806,64 @@ body.modal-open{ overflow:hidden; }
   text-align:center;
   display:flex; flex-direction:column; align-items:center; gap: 10px;
 }
-.ad-kicker{ margin:0; font-family:'Jua', 'Pretendard', sans-serif; font-size: 21px; color: var(--gold-bright); letter-spacing:.03em; }
-.ad-zone{
-  width:100%; height: 156px;
+.revive-kicker{ margin:0; font-family:'Jua', 'Pretendard', sans-serif; font-size: 21px; color: var(--gold-bright); letter-spacing:.03em; word-break:keep-all; }
+.revive-list{ width:100%; margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap: 8px; }
+.revive-item{
+  display:flex; align-items:center; gap: 10px;
+  padding: 9px 10px;
   border-radius: 16px;
-  border: 1.5px dashed rgba(246,196,83,.55);
+  border: 1.5px solid rgba(246,196,83,.5);
   background: rgba(0,0,0,.30);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;
+  color: var(--cream); text-decoration:none; text-align:left;
+  transition: transform .08s ease, border-color .15s ease, background .15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.ad-zone-label{ font-size: 12.5px; font-weight:700; letter-spacing:.06em; color: rgba(233,220,192,.78); }
-#ad-count{
-  font-family:'JetBrains Mono', ui-monospace, monospace;
-  font-weight:700;
-  font-size: 84px; line-height:1;
-  color: var(--gold-bright);
-  text-shadow: 0 5px 0 rgba(0,0,0,.4), 0 0 40px rgba(255,216,99,.55);
+.revive-item:active{ transform: scale(.98); background: rgba(0,0,0,.42); }
+.revive-item .r-ico{ font-size: 26px; line-height:1; flex: 0 0 auto; }
+.revive-item .r-txt{ flex: 1 1 auto; min-width: 0; display:flex; flex-direction:column; gap: 2px; }
+.revive-item .r-title{ font-family:'Jua', 'Pretendard', sans-serif; font-weight:400; font-size: clamp(15.5px, 4.2vw, 17.5px); line-height:1.22; color: var(--gold-pale); word-break:keep-all; }
+.revive-item .r-meta{ font-size: clamp(11.5px, 3.2vw, 12.5px); font-weight:600; line-height:1.35; color: var(--cream-dim); word-break:keep-all; }
+.revive-item .r-go{
+  flex: 0 0 auto;
+  font-size: 11px; font-weight: 800; letter-spacing:.01em;
+  color: #0a2e24;
+  background: linear-gradient(180deg, #ffe98a 0%, #ffd045 60%, #f2ad1f 100%);
+  border-radius: 999px; padding: 6px 8px; white-space: nowrap;
+  box-shadow: 0 2px 0 #97660b;
 }
-#ad-count.tick{ animation: countPop .4s ease-out; }
-@keyframes countPop{ 0%{ transform:scale(1.25);} 100%{ transform:scale(1);} }
-.ad-zone-sub{ font-size: 12.5px; font-weight:600; color: var(--cream-dim); }
-.ad-progress{
+.revive-all{
+  width:100%; min-height: 40px;
+  display:flex; align-items:center; justify-content:center; gap: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(246,196,83,.5);
+  background: rgba(255,248,231,.05);
+  color: var(--gold-pale); font-size: 13px; font-weight: 800; text-decoration:none;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+}
+.revive-all:active{ background: rgba(255,248,231,.12); }
+.revive-progress{
   width:100%; height: 12px;
   border-radius: 999px;
   background: rgba(0,0,0,.45);
   border:1px solid rgba(246,196,83,.4);
   overflow:hidden;
 }
-#ad-progress-bar{ height:100%; width:0%; background: linear-gradient(90deg, #ffe27a, #f6a623); }
-.ad-desc{ margin:0; font-size: clamp(15px, 4.2vw, 17px); font-weight:700; color: var(--cream); word-break:keep-all; }
-.ad-desc b{ color: var(--gold-bright); }
-.ad-fake{ margin: 0; font-size: 11.5px; line-height:1.4; color: rgba(233,220,192,.7); word-break:keep-all; }
+#revive-progress-bar{ height:100%; width:0%; background: linear-gradient(90deg, #ffe27a, #f6a623); }
+.revive-foot{ width:100%; display:flex; align-items:center; justify-content:space-between; gap: 8px; margin-top:-2px; }
+.revive-sub{ margin:0; font-size: 12.5px; font-weight:600; color: var(--cream-dim); text-align:left; }
+#revive-count{
+  font-family:'JetBrains Mono', ui-monospace, monospace;
+  font-weight:700; font-size: 26px; line-height:1;
+  color: var(--gold-bright);
+  text-shadow: 0 3px 0 rgba(0,0,0,.4), 0 0 24px rgba(255,216,99,.5);
+  min-width: 26px; text-align:right;
+}
+#revive-count.tick{ animation: countPop .4s ease-out; }
+@keyframes countPop{ 0%{ transform:scale(1.25);} 100%{ transform:scale(1);} }
+.revive-desc{ margin:0; font-size: clamp(14.5px, 4vw, 16.5px); font-weight:700; color: var(--cream); word-break:keep-all; }
+.revive-desc b{ color: var(--gold-bright); }
 
 /* ───────────────────────── 넓은 화면: O | 문제 | X 퀴즈쇼 무대 ───────────────────────── */
 @media (min-width: 900px){
@@ -978,8 +1041,8 @@ body.modal-open{ overflow:hidden; }
 
       <div class="over-actions">
         <div id="revive-wrap" class="revive-wrap">
-          <button id="btn-revive" class="btn-big" type="button" data-i18n="reviveBtn">📺 광고 보고 목숨 +1 부활하기</button>
-          <p class="mini-note" data-i18n="reviveNote">게임당 1회 · 3초 광고를 본 뒤 목숨 1개로 이어서 도전!</p>
+          <button id="btn-revive" class="btn-big" type="button" data-i18n="reviveBtn">🎁 응원 배너 보고 목숨 +1 부활하기</button>
+          <p class="mini-note" data-i18n="reviveNote">게임당 1회 · 3초 동안 도율파더 추천 상품을 본 뒤 목숨 1개로 이어서 도전!</p>
         </div>
         <button id="btn-copy" class="btn-big" type="button" data-i18n="copyBtn">📋 기록 복사해 자랑하기</button>
         <div id="copy-fallback" class="copy-fallback" hidden>
@@ -994,26 +1057,63 @@ body.modal-open{ overflow:hidden; }
 
   <div id="toast-layer" aria-live="polite"></div>
 
-  <!-- 하단 고정 광고 슬롯 320×50 -->
-  <footer id="ad-slot">
-    <div class="ad-box" role="note" aria-label="광고 슬롯 320 곱하기 50" data-i18n-aria="adBoxAria">
-      <span class="ad-tag">AD</span>
-      <span data-i18n="adBox">320×50 · 실제 배포 시 애드센스/애드몹 연결 영역</span>
+  <!-- 하단 고정 도율파더 추천 배너 -->
+  <footer id="promo-bar" aria-label="도율파더 추천" data-i18n-aria="promoBarAria">
+    <div class="promo-top">
+      <span class="promo-tag" data-i18n="promoTag">도율파더 추천 · 크몽 판매 중</span>
+      <a class="promo-more" href="https://doyulfather.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="promoMore" data-i18n-aria="promoMoreAria">전체 보기 ↗</a>
     </div>
+    <nav class="promo-links" aria-label="도율파더 추천 상품" data-i18n-aria="promoNavAria">
+      <a class="promo-pill" href="https://kmong.com/gig/943237" target="_blank" rel="noopener noreferrer" data-i18n-aria="promoEbookAria">
+        <span class="p-ico" aria-hidden="true">📖</span>
+        <span class="p-txt">
+          <b data-i18n="promoEbookTitle">30일 말씀 묵상집</b>
+          <span class="p-meta" data-i18n="promoEbookMeta">10,000원 · 전자책</span>
+        </span>
+      </a>
+      <a class="promo-pill" href="https://kmong.com/gig/967505" target="_blank" rel="noopener noreferrer" data-i18n-aria="promoLogosongAria">
+        <span class="p-ico" aria-hidden="true">🎵</span>
+        <span class="p-txt">
+          <b data-i18n="promoLogosongTitle">맞춤 노래·로고송</b>
+          <span class="p-meta" data-i18n="promoLogosongMeta">15,000원~</span>
+        </span>
+      </a>
+    </nav>
   </footer>
 
-  <!-- 광고 보고 목숨 +1 부활 모달 -->
-  <div id="ad-modal" hidden role="dialog" aria-modal="true" aria-label="광고 보고 목숨 더하기" data-i18n-aria="adModalAria">
-    <div class="ad-card">
-      <p class="ad-kicker" data-i18n="adKicker">📺 광고 보고 목숨 +1</p>
-      <div class="ad-zone">
-        <span class="ad-zone-label" data-i18n="adZoneLabel">보상형 광고 영역</span>
-        <div id="ad-count" class="mono">3</div>
-        <span class="ad-zone-sub" data-i18n="adZoneSub">곧 게임으로 돌아갑니다</span>
+  <!-- 도율파더 추천 상품 · 목숨 +1 모달 -->
+  <div id="revive-modal" hidden role="dialog" aria-modal="true" aria-label="도율파더 추천 상품 보고 목숨 더하기" data-i18n-aria="reviveAria">
+    <div class="revive-card">
+      <p class="revive-kicker" data-i18n="reviveKicker">🎁 도율파더 추천 · 목숨 +1</p>
+      <ul class="revive-list" role="list">
+        <li>
+          <a class="revive-item" href="https://kmong.com/gig/943237" target="_blank" rel="noopener noreferrer" data-i18n-aria="reviveEbookAria">
+            <span class="r-ico" aria-hidden="true">📖</span>
+            <span class="r-txt">
+              <span class="r-title" data-i18n="reviveEbookTitle">하루 3분 30일 말씀 묵상집</span>
+              <span class="r-meta" data-i18n="reviveEbookMeta">10,000원 · 전자책 PDF</span>
+            </span>
+            <span class="r-go" data-i18n="reviveShop">크몽 ↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="revive-item" href="https://kmong.com/gig/967505" target="_blank" rel="noopener noreferrer" data-i18n-aria="reviveLogosongAria">
+            <span class="r-ico" aria-hidden="true">🎵</span>
+            <span class="r-txt">
+              <span class="r-title" data-i18n="reviveLogosongTitle">듣자마자 웃고 울리는 맞춤 노래·로고송</span>
+              <span class="r-meta" data-i18n="reviveLogosongMeta">15,000원~ · 1분 맞춤 노래 / 풀곡+영상 29,000원 / 풀세트 49,000원</span>
+            </span>
+            <span class="r-go" data-i18n="reviveShop">크몽 ↗</span>
+          </a>
+        </li>
+      </ul>
+      <a class="revive-all" href="https://doyulfather.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="reviveAll" data-i18n-aria="promoMoreAria">도율파더 전체 보기 ↗</a>
+      <div class="revive-progress" aria-hidden="true"><div id="revive-progress-bar"></div></div>
+      <div class="revive-foot">
+        <p class="revive-sub" data-i18n="reviveCountdown">곧 게임으로 돌아갑니다</p>
+        <span id="revive-count" class="mono" aria-hidden="true">3</span>
       </div>
-      <div class="ad-progress"><div id="ad-progress-bar"></div></div>
-      <p class="ad-desc" data-i18n-html="adDesc">시청을 마치면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!</p>
-      <p class="ad-fake" data-i18n="adFake">프로토타입 · 실제 배포 시 애드몹 보상형 광고가 이 자리에 재생됩니다</p>
+      <p class="revive-desc" data-i18n-html="reviveDesc">3초가 지나면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!</p>
     </div>
   </div>
 </div>
@@ -1081,8 +1181,8 @@ var I18N = {
     rankNext: function(name, pts){ return '다음 등급 \'' + name + '\'까지 ' + fmt(pts) + '점!'; },
     rankMax: '가장 높은 등급을 달성했어요! 🎉',
     bestLine: function(s, c){ return '내 최고 기록 ' + fmt(s) + '점 · ' + c + '콤보'; },
-    reviveBtn: '📺 광고 보고 목숨 +1 부활하기',
-    reviveNote: '게임당 1회 · 3초 광고를 본 뒤 목숨 1개로 이어서 도전!',
+    reviveBtn: '🎁 응원 배너 보고 목숨 +1 부활하기',
+    reviveNote: '게임당 1회 · 3초 동안 도율파더 추천 상품을 본 뒤 목숨 1개로 이어서 도전!',
     copyBtn: '📋 기록 복사해 자랑하기',
     copyDone: '✅ 복사 완료!',
     copyShown: '📋 자랑 문구를 펼쳤어요 (길게 눌러 복사)',
@@ -1102,14 +1202,29 @@ var I18N = {
     ladderAria: '등급 순서',
     timerAria: '남은 시간',
     langGroup: '언어 선택',
-    adBox: '320×50 · 실제 배포 시 애드센스/애드몹 연결 영역',
-    adBoxAria: '광고 슬롯 320 곱하기 50',
-    adModalAria: '광고 보고 목숨 더하기',
-    adKicker: '📺 광고 보고 목숨 +1',
-    adZoneLabel: '보상형 광고 영역',
-    adZoneSub: '곧 게임으로 돌아갑니다',
-    adDesc: '시청을 마치면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!',
-    adFake: '프로토타입 · 실제 배포 시 애드몹 보상형 광고가 이 자리에 재생됩니다'
+    promoBarAria: '도율파더 추천 상품 바로가기',
+    promoNavAria: '도율파더 추천 상품',
+    promoTag: '도율파더 추천 · 크몽 판매 중',
+    promoMore: '전체 보기 ↗',
+    promoMoreAria: '도율파더 전체 링크 모음 보기 (새 창)',
+    promoEbookTitle: '30일 말씀 묵상집',
+    promoEbookMeta: '10,000원 · 전자책',
+    promoEbookAria: '크몽에서 30일 말씀 묵상집 보기 (새 창)',
+    promoLogosongTitle: '맞춤 노래·로고송',
+    promoLogosongMeta: '15,000원~',
+    promoLogosongAria: '크몽에서 맞춤 노래·로고송 보기 (새 창)',
+    reviveAria: '도율파더 추천 상품 보고 목숨 더하기',
+    reviveKicker: '🎁 도율파더 추천 · 목숨 +1',
+    reviveEbookTitle: '하루 3분 30일 말씀 묵상집',
+    reviveEbookMeta: '10,000원 · 전자책 PDF',
+    reviveEbookAria: '크몽에서 하루 3분 30일 말씀 묵상집 보기 (새 창)',
+    reviveLogosongTitle: '듣자마자 웃고 울리는 맞춤 노래·로고송',
+    reviveLogosongMeta: '15,000원~ · 1분 맞춤 노래 / 풀곡+영상 29,000원 / 풀세트 49,000원',
+    reviveLogosongAria: '크몽에서 맞춤 노래·로고송 보기 (새 창)',
+    reviveShop: '크몽 ↗',
+    reviveAll: '도율파더 전체 보기 ↗',
+    reviveCountdown: '곧 게임으로 돌아갑니다',
+    reviveDesc: '3초가 지나면 <b>목숨 +1</b>로 기존 점수 그대로 이어서 도전!'
   },
   en: {
     title: '1-Second Bible & Trivia OX',
@@ -1150,8 +1265,8 @@ var I18N = {
     rankNext: function(name, pts){ return fmt(pts) + ' pts to "' + name + '"!'; },
     rankMax: 'You\'ve reached the top rank! 🎉',
     bestLine: function(s, c){ return 'My best: ' + fmt(s) + ' pts · ' + c + ' combo'; },
-    reviveBtn: '📺 Watch Ad · +1 Life & Revive',
-    reviveNote: 'Once per game · Watch a 3-second ad, then continue with 1 life!',
+    reviveBtn: '🎁 View DoyulFather’s picks · +1 Life & Revive',
+    reviveNote: 'Once per game · View DoyulFather’s picks for 3 seconds, then continue with 1 life!',
     copyBtn: '📋 Copy & Share My Score',
     copyDone: '✅ Copied!',
     copyShown: '📋 Share text shown (long-press to copy)',
@@ -1171,14 +1286,29 @@ var I18N = {
     ladderAria: 'Rank ladder',
     timerAria: 'Time remaining',
     langGroup: 'Language',
-    adBox: '320×50 · AdSense/AdMob banner slot for release',
-    adBoxAria: 'Ad slot 320 by 50',
-    adModalAria: 'Watch ad for an extra life',
-    adKicker: '📺 Watch Ad · +1 Life',
-    adZoneLabel: 'REWARDED AD AREA',
-    adZoneSub: 'Returning to the game shortly',
-    adDesc: 'Finish watching to continue with <b>+1 life</b> and your score intact!',
-    adFake: 'Prototype · A real AdMob rewarded ad will play here after release'
+    promoBarAria: 'DoyulFather recommended products',
+    promoNavAria: 'DoyulFather recommended products',
+    promoTag: 'DoyulFather picks · on Kmong',
+    promoMore: 'See all ↗',
+    promoMoreAria: 'See all DoyulFather links (new window)',
+    promoEbookTitle: '30-Day Meditation',
+    promoEbookMeta: 'Bible e-book · ₩10,000',
+    promoEbookAria: 'View the 30-Day Bible Meditation on Kmong (new window)',
+    promoLogosongTitle: 'Custom & Logo Songs',
+    promoLogosongMeta: 'From ₩15,000',
+    promoLogosongAria: 'View custom songs and logo songs on Kmong (new window)',
+    reviveAria: 'View DoyulFather picks for an extra life',
+    reviveKicker: '🎁 DoyulFather Picks · +1 Life',
+    reviveEbookTitle: '30-Day Bible Meditation',
+    reviveEbookMeta: '₩10,000 · e-book PDF',
+    reviveEbookAria: 'View the 30-Day Bible Meditation on Kmong (new window)',
+    reviveLogosongTitle: 'Custom Songs & Logo Songs',
+    reviveLogosongMeta: 'From ₩15,000 · 1-min song / Full song+video ₩29,000 / Full pack ₩49,000',
+    reviveLogosongAria: 'View custom songs and logo songs on Kmong (new window)',
+    reviveShop: 'Kmong ↗',
+    reviveAll: 'See all from DoyulFather ↗',
+    reviveCountdown: 'Back to the game shortly',
+    reviveDesc: 'In 3 seconds you’ll continue with <b>+1 life</b> and your score intact!'
   }
 };
 
@@ -1265,7 +1395,7 @@ var S = {
   startedAt: 0,
   raf: 0,
   feedbackTimer: 0,
-  adRaf: 0,
+  reviveRaf: 0,
   lastTickSec: null
 };
 
@@ -1634,7 +1764,7 @@ function startGame(){
   S.explain = null;
   S.newRec = { score: false, combo: false };
 
-  $('ad-modal').hidden = true;
+  $('revive-modal').hidden = true;
   document.body.classList.remove('modal-open');
 
   prepareDeck();
@@ -1643,48 +1773,48 @@ function startGame(){
   nextQuestion();
 }
 
-/* ───────────── 광고 보고 부활하기 (게임당 1회, 3초 카운트다운) ───────────── */
-function openAdModal(){
+/* ───────────── 도율파더 추천 배너 보고 목숨 +1 부활하기 (게임당 1회, 3초 카운트다운) ───────────── */
+function openReviveModal(){
   if (S.reviveUsed || S.screen !== 'over') return;
   S.phase = 'modal';
   document.body.classList.add('modal-open');
 
-  $('ad-modal').hidden = false;
-  $('ad-count').textContent = '3';
-  $('ad-progress-bar').style.width = '0%';
-  $('ad-count').classList.remove('tick');
-  void $('ad-count').offsetWidth;
-  $('ad-count').classList.add('tick');
+  $('revive-modal').hidden = false;
+  $('revive-count').textContent = '3';
+  $('revive-progress-bar').style.width = '0%';
+  $('revive-count').classList.remove('tick');
+  void $('revive-count').offsetWidth;
+  $('revive-count').classList.add('tick');
 
   var DURATION = 3000;
   var t0 = performance.now();
   var lastCount = 3;
-  window.cancelAnimationFrame(S.adRaf);
+  window.cancelAnimationFrame(S.reviveRaf);
 
   function step(now){
     var elapsed = Math.max(0, now - t0);
     var p = Math.min(1, elapsed / DURATION);
-    $('ad-progress-bar').style.width = (p * 100).toFixed(1) + '%';
+    $('revive-progress-bar').style.width = (p * 100).toFixed(1) + '%';
     var left = Math.max(0, Math.ceil((DURATION - elapsed) / 1000));
     if (left !== lastCount){
       lastCount = left;
-      $('ad-count').textContent = String(left || 1);
-      $('ad-count').classList.remove('tick');
-      void $('ad-count').offsetWidth;
-      $('ad-count').classList.add('tick');
+      $('revive-count').textContent = String(left || 1);
+      $('revive-count').classList.remove('tick');
+      void $('revive-count').offsetWidth;
+      $('revive-count').classList.add('tick');
       sound.tick();
     }
     if (p < 1){
-      S.adRaf = window.requestAnimationFrame(step);
+      S.reviveRaf = window.requestAnimationFrame(step);
     } else {
       finishRevive();
     }
   }
-  S.adRaf = window.requestAnimationFrame(step);
+  S.reviveRaf = window.requestAnimationFrame(step);
 }
 
 function finishRevive(){
-  $('ad-modal').hidden = true;
+  $('revive-modal').hidden = true;
   document.body.classList.remove('modal-open');
   S.reviveUsed = true;
   S.lives = 1;
@@ -1873,7 +2003,7 @@ $('btn-retry').addEventListener('click', function(){
   sound.start();
   startGame();
 });
-$('btn-revive').addEventListener('click', openAdModal);
+$('btn-revive').addEventListener('click', openReviveModal);
 $('btn-copy').addEventListener('click', copyRecord);
 $('btn-o').addEventListener('click', function(){ onAnswer(true); });
 $('btn-x').addEventListener('click', function(){ onAnswer(false); });
